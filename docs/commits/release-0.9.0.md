@@ -4,4 +4,4 @@ Branch: feature/release-0.9.0 (basiert auf main)
 
 | Commit | Beschreibung |
 |---|---|
-| (siehe git log) | chore: prepare release 0.9.0 |
+| ae50d87 | chore: prepare release 0.9.0 |
