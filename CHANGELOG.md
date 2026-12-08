@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [0.9.0] – Hixup schnüffelt Alarme
+
+Alarme lassen sich wie Marker analysieren (Detailfenster, Tiefenmessung, KI-Bericht), der Empfindlichkeits-Regler läuft über die volle Breite, die README ist auf Stand (Architektur, Weiterarbeiten, offene Punkte).
+
 ### Fix: Empfindlichkeits-Regler
 
 - Der Regler in den Einstellungen nutzt jetzt die volle Breite; die Namen Labrador, Border Collie und Dobermann stehen exakt unter den drei Haltepunkten (vorher begann die Spur erst bei rund 55 % der Breite, weil das Formular eine leere Beschriftungsspalte reservierte)
