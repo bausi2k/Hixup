@@ -6,17 +6,25 @@ Native macOS-App (macOS 26+), die Lags und Hick-ups diagnostiziert: Ein Hintergr
 
 ## Status
 
-Agent, Dienst-Registrierung, App-Icon, Energie-Collector und Event-Store sind fertig. Status-Modell ist fertig. Menueleisten-Popover und Dashboard sind fertig. Einstellungen und Marker-Hotkey sind fertig. Release-Pipeline ist angelegt (ungeprueft auf GitHub). Offen: signierte und notarisierte Verteilung (bezahltes Developer Program).
+Veröffentlicht ist v0.8.0 (GitHub-Release mit unsigniertem DMG); v0.9.0 ist vorbereitet. Funktionsumfang:
+
+- Hintergrunddienst mit Messung alle 5 s (Speicher, Speicherdruck, Gesamt-CPU, Prozesse mit CPU, Energie, RAM, Wakeups) und Benachrichtigungen bei Alarmen
+- Dock-App und Menüleisten-Symbol (einzeln abschaltbar) mit Popover, Dashboard und Einstellungen (Deutsch/Englisch)
+- Marker per Hotkey **⌃⌥⌘H** mit Notiz und Tiefenmessung; Alarme mit Tiefenmessung; Detailfenster mit möglichen Ursachen und Bericht für KI-Analysen
+- Empfindlichkeit nach Hunderasse (Labrador, Border Collie, Dobermann) und feine Schwellen
+- CI, Dependabot und Release-Pipeline auf GitHub
+
+Offen: signierte und notarisierte Verteilung (bezahltes Developer Program), siehe [docs/notarization.md](docs/notarization.md) und "Offene Punkte und Ideen".
 
 ## Architektur
 
 ```
-HixupApp   (geplant)  SwiftUI, Menueleiste, Diagramme
-HixupAgent (geplant)  LaunchAgent, permanentes Logging, Regeln, Notifications
-HixupCore  (aktuell)  Collectors, Regel-Engine, Storage – ohne UI, voll testbar
+HixupApp   SwiftUI: Dock-App und Menüleiste, Popover, Dashboard, Einstellungen
+HixupAgent Login-Item: Messung, Regeln, Benachrichtigungen, Hotkey, Notizfeld
+HixupCore  Collectors, Regel-Engine, Storage (SQLite), Status, Bericht, Lokalisierung – ohne UI, voll testbar
 ```
 
-Collectors lesen ueber injizierbare Provider (`MemoryStatsProviding`, `ProcessListing`). Die System-Implementierungen nutzen `host_statistics64`, `sysctl` und `libproc`; Tests laufen mit Stubs.
+App und Agent teilen sich nur die SQLite-Datei und `settings.json` in `~/Library/Application Support/Hixup/`. Collectors lesen ueber injizierbare Provider (`MemoryStatsProviding`, `ProcessListing`, `SystemDetailProviding`). Die System-Implementierungen nutzen `host_statistics64`, `sysctl`, `libproc` und SystemConfiguration; Tests laufen mit Stubs (255 Tests, Swift Testing).
 
 ## Entwicklung
 
@@ -107,11 +115,11 @@ Die urspruenglichen Diagnose-Scripts bleiben vorerst als Referenz im Repo `scrip
 
 ## Menueleisten-Popover
 
-Das Symbol in der Menueleiste zeigt den Zustand (Puls normal, Dreieck bei Warnung, Achteck bei Kritisch). Ein Klick oeffnet das Popover mit Status, Verlaufskacheln, ueberschrittenen Schwellen und den groessten Verursachern. Die App liest dafuer alle 5 s ueber `StatusService` die Datenbank, die der Agent befuellt; Logik und Texte liegen in `HixupCore`, die Views in `Apps/HixupApp/Views`.
+Das Symbol in der Menueleiste zeigt den Zustand (Puls normal, Dreieck bei Warnung, Achteck bei Kritisch). Ein Klick oeffnet das Popover mit Status, Verlaufskacheln, ueberschrittenen Schwellen und den ressourcenhungrigsten Apps. Die App liest dafuer alle 5 s ueber `StatusService` die Datenbank, die der Agent befuellt; Logik und Texte liegen in `HixupCore`, die Views in `Apps/HixupApp/Views`.
 
 ## Dashboard
 
-"Dashboard öffnen" im Popover zeigt Verlaufsdiagramme (Speicher, CPU, Energie), Verursacher und Ereignisse fuer 1 Std., 24 Std. oder 14 Tage. `HistoryService` duennt lange Zeitraeume SQL-seitig auf ca. 400 Punkte aus. Das Diagramm behaelt je Zeitabschnitt den am hoechsten belasteten Snapshot (kurze Spitzen bleiben sichtbar); die Verursacher-Rangliste nutzt gleichmaessig verteilte Stichproben, damit sie nicht nach oben verzerrt wird.
+"Dashboard öffnen" im Popover zeigt Verlaufsdiagramme (freier Speicher, CPU gesamt, Energie) im 2x2-Raster mit beschrifteten Schwellenlinien und Tooltip, die Tabelle der ressourcenhungrigsten Apps und die Ereignisse (nach Tag gruppiert, filterbar) fuer 1 Std., 24 Std. oder 14 Tage. Ein Klick auf einen Marker oder Alarm oeffnet das Detailfenster. `HistoryService` duennt lange Zeitraeume SQL-seitig auf ca. 400 Punkte aus. Das Diagramm behaelt je Zeitabschnitt den am hoechsten belasteten Snapshot (kurze Spitzen bleiben sichtbar); die Rangliste der ressourcenhungrigsten Apps nutzt gleichmaessig verteilte Stichproben, damit sie nicht nach oben verzerrt wird.
 
 ## Einstellungen und Marker
 
@@ -172,3 +180,39 @@ Nach dem Hotkey fragt ein kleines Feld "Was hakt?" nach einem Stichwort. Die Not
 ## Alarme analysieren
 
 Ein Klick auf einen Alarm im Dashboard zeigt Auslöser, Messwerte und mögliche Ursachen und erzeugt denselben Bericht wie für Marker. Beim Auslösen eines Alarms misst Hixup zusätzlich einmalig Netzwerk, Swap und Thermik (drei Pings an 1.1.1.1).
+
+## Weiterarbeiten
+
+Einstieg nach einer Pause:
+
+```bash
+cd Hixup && git checkout main && git pull
+xcodegen generate
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Hixup.xcodeproj -scheme HixupApp -configuration Debug -derivedDataPath .build/xcode -allowProvisioningUpdates build
+```
+
+Den Build installieren und den Dienst neu starten:
+
+```bash
+pkill -x Hixup; pkill -f casa.gruber.hixup.agent; rm -rf /Applications/Hixup.app && cp -R .build/xcode/Build/Products/Debug/Hixup.app /Applications/ && open /Applications/Hixup.app
+```
+
+Arbeitsweise: pro Aenderung ein `feature/`- oder `bugfix/`-Branch, Tests zuerst, `CHANGELOG.md` und diese README pflegen, je Branch eine Datei in `docs/commits/`. Gemergt wird auf `main` durch den Projektinhaber; Releases entstehen per Tag `vX.Y.Z` (der Workflow baut das DMG). Neue Texte kommen als deutscher Schluessel in beide `Localizable.strings` (siehe "Sprache"); ein Test prueft, dass jeder Schluessel uebersetzt ist.
+
+Hinweise aus der Praxis:
+
+- Signierte Debug-Builds laufen mit dem kostenlosen Apple-Konto; das unsignierte DMG startet auf verwalteten Geraeten mit Device Policy nicht.
+- `swift test` braucht Xcode als Toolchain (`DEVELOPER_DIR`), nicht die Command Line Tools.
+- Der Debug-Build braucht mehr Speicher als das Release; Verbrauchsmessungen gelten fuer den Release-Build (Ruhezustand rund 0,3 % CPU und 30 MB).
+- Das Entwicklungsboard (`.wallpainter/`, Wallpainter-Protokoll) ist lokal und nicht Teil des Repos.
+
+## Offene Punkte und Ideen
+
+- Signierte und notarisierte Verteilung, danach Signierung im Release-Workflow
+- Speicherdruck als eigenes Diagramm im Dashboard
+- Netzwerk (Latenz, Schnittstelle) dauerhaft statt nur bei Marker und Alarm messen
+- Klick auf eine Benachrichtigung oeffnet das Detailfenster des Alarms
+- Ziel der Internet-Latenz (derzeit 1.1.1.1) einstellbar machen
+- Schwerpunkt der Marker-Einschaetzung erweitern (Festplatte, GPU werden nicht erfasst)
+- Menueleisten-Symbol laeuft ueber SwiftUI `MenuBarExtra`; dessen Setter-Aufrufe sind die Ursache des frueheren Fokus-Problems (siehe Changelog "Fix: Fokus-Diebstahl")
