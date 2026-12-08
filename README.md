@@ -215,4 +215,4 @@ Hinweise aus der Praxis:
 - Klick auf eine Benachrichtigung oeffnet das Detailfenster des Alarms
 - Ziel der Internet-Latenz (derzeit 1.1.1.1) einstellbar machen
 - Schwerpunkt der Marker-Einschaetzung erweitern (Festplatte, GPU werden nicht erfasst)
-- Menueleisten-Symbol laeuft ueber SwiftUI `MenuBarExtra`; dessen Setter-Aufrufe sind die Ursache des frueheren Fokus-Problems (siehe Changelog 0.8.x)
+- Menueleisten-Symbol laeuft ueber SwiftUI `MenuBarExtra`; dessen Setter-Aufrufe sind die Ursache des frueheren Fokus-Problems (siehe Changelog "Fix: Fokus-Diebstahl")
