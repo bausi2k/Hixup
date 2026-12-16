@@ -1,2 +1,5 @@
 // Kopieren nach Local.xcconfig (wird nicht eingecheckt) und Team-ID eintragen.
 DEVELOPMENT_TEAM = XXXXXXXXXX
+
+// Optional: Sentry-DSN. In xcconfig beginnt "//" einen Kommentar, daher "/$()/" statt "//".
+// SENTRY_DSN = https:/$()/<key>@<org>.ingest.de.sentry.io/<projekt>

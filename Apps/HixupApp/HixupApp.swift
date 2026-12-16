@@ -12,6 +12,7 @@ struct HixupApp: App {
 
     init() {
         AutomaticTerminationGuard.keepAlive()
+        CrashReporter.start()
     }
 
     var body: some Scene {

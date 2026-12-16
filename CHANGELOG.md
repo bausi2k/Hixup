@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Absturzberichte (Sentry, Opt-in)
+
+- Neue Einstellung "Absturzberichte senden" (Abschnitt Datenschutz, Standard aus): App und Agent melden Abstürze und Hänger an Sentry (EU-Region), ohne Messwerte, Prozessnamen oder persönliche Daten; gilt ab dem nächsten Start
+- DSN über die Build-Einstellung `SENTRY_DSN` (lokal in `Config/Local.xcconfig`, im Release über die GitHub-Variable); ohne DSN bleibt Sentry aus
+- Release-Workflow lädt die dSYM-Symbole mit `SENTRY_AUTH_TOKEN` hoch, damit Stacktraces lesbar sind
+
 ### Fix: Hixup verschwindet ohne Absturz
 
 - macOS hat die App über "Automatic Termination" still beendet, sobald kein Fenster offen war (kein Absturzbericht). App und Agent schalten das jetzt ab (`NSSupportsAutomaticTermination = false` und `AutomaticTerminationGuard` beim Start)

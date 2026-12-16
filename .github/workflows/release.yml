@@ -13,10 +13,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tools
-        run: brew install xcodegen
+        run: brew install xcodegen getsentry/tools/sentry-cli
       - name: Tests
         run: swift test
       - name: DMG bauen
+        env:
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: scripts/build-release.sh
       - name: Release anlegen
         env:

@@ -1,2 +1,5 @@
+// DSN fuer Absturzberichte (Sentry); leer = aus. Wird in Local.xcconfig oder per Build-Einstellung gesetzt.
+SENTRY_DSN =
+
 // Optionale, nicht eingecheckte lokale Werte (z. B. DEVELOPMENT_TEAM).
 #include? "Local.xcconfig"
