@@ -43,6 +43,31 @@ public struct SystemDetailProvider: SystemDetailProviding {
         return NetworkDetail(interface: route.interface, kind: kind, gateway: await gateway, internet: await internet)
     }
 
+    /// Top 5 nach Footprint ueber alle Benutzer; `top` braucht dafuer keine Sonderrechte (~0,7 s).
+    public func topMemory() async -> [MemoryConsumer]? {
+        await Task.detached {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/top")
+            process.arguments = TopMemoryParser.arguments
+            let pipe = Pipe()
+            process.standardOutput = pipe
+            process.standardError = Pipe()
+            do { try process.run() } catch { return nil }
+            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            let consumers = TopMemoryParser.parse(String(decoding: data, as: UTF8.self)) { pid in
+                Self.executablePath(pid: pid).map { ProcessNaming.displayName(path: $0, fallback: "", pid: pid) }
+            }
+            return consumers.isEmpty ? nil : consumers
+        }.value
+    }
+
+    private static func executablePath(pid: Int32) -> String? {
+        var buffer = [CChar](repeating: 0, count: 4_096)
+        guard proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { return nil }
+        return String(cString: buffer)
+    }
+
     private static func primaryRoute() -> (interface: String?, router: String?) {
         guard let store = SCDynamicStoreCreate(nil, "hixup" as CFString, nil, nil),
               let global = SCDynamicStoreCopyValue(store, "State:/Network/Global/IPv4" as CFString) as? [String: Any]

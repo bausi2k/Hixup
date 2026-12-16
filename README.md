@@ -8,7 +8,7 @@ Native macOS-App (macOS 26+), die Lags und Hick-ups diagnostiziert: Ein Hintergr
 
 Veröffentlicht ist v0.8.0 (GitHub-Release mit unsigniertem DMG); v0.9.0 ist vorbereitet. Funktionsumfang:
 
-- Hintergrunddienst mit Messung alle 5 s (Speicher, Speicherdruck, Gesamt-CPU, Prozesse mit CPU, Energie, RAM, Wakeups) und Benachrichtigungen bei Alarmen
+- Hintergrunddienst mit Messung alle 5 s (Speicher, Speicherdruck, Pageins/Pageouts, Swap, Gesamt-CPU, Prozesse mit CPU, Energie, RAM-Footprint, Wakeups) und Benachrichtigungen bei Alarmen
 - Dock-App und Menüleisten-Symbol (einzeln abschaltbar) mit Popover, Dashboard und Einstellungen (Deutsch/Englisch)
 - Marker per Hotkey **⌃⌥⌘H** mit Notiz und Tiefenmessung; Alarme mit Tiefenmessung; Detailfenster mit möglichen Ursachen und Bericht für KI-Analysen
 - Empfindlichkeit nach Hunderasse (Labrador, Border Collie, Dobermann) und feine Schwellen
@@ -171,6 +171,10 @@ Schritte fuer ein signiertes, notarisiertes DMG stehen in [docs/notarization.md]
 ## Tiefenmessung am Marker
 
 Beim Setzen eines Markers erfasst Hixup einmalig Speicherdruck, Swap, thermischen Zustand, Energiesparmodus und Netzwerkdaten (Schnittstelle, Latenz und Paketverlust zum Router und per Ping zu 1.1.1.1). Die Werte hängen am Marker und dienen der Ursachenanalyse, z. B. im geplanten Export für KI-Analysen.
+
+Zusätzlich liest Hixup am Marker die fünf Prozesse mit dem größten Speicher-Footprint über alle Benutzer (`top -l 1 -o mem -n 5`, ca. 0,7 s; `top` kürzt Namen, der volle Name kommt über die PID). Im 5-s-Takt sieht Hixup den Footprint (`ri_phys_footprint`) nur für eigene Prozesse; die Top 5 nach Speicher sind dort immer in der Auswahl, auch ohne CPU-Last.
+
+**Befund Speicherknappheit:** Druck *kritisch* → Hoch; *Warnung* → Mittel, mit anhaltenden Pageins Hoch; *normal* nur bei anhaltenden Pageins (über 1.000/s in zwei aufeinanderfolgenden Messpunkten, also ca. 10 s) **und** mindestens 64 MB Swap-Zuwachs im Fenster → Mittel. Wenig freier Speicher allein ist kein Befund mehr (macOS nutzt freien Speicher als Cache), steht aber als Info-Zeile im Block *Speicher* des Berichts. Der größte Verbraucher wird genannt; bei einer VM folgt der Hinweis auf ihre RAM-Einstellung.
 
 ## Marker-Export für KI
 

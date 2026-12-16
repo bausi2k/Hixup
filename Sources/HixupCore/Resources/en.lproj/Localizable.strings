@@ -234,3 +234,15 @@
 "Apps (geschätzt)" = "Apps (estimated)";
 "Leistung Mac" = "Mac power";
 "Gemessene Leistungsaufnahme des ganzen Macs inklusive Display. Davon die Apps (geschätzt): %@" = "Measured power draw of the whole Mac including the display. Apps (estimated): %@";
+
+/* Speicher: Auslagerung und Footprint */
+"Pageins bis %@/s" = "page-ins up to %@/s";
+"Swap +%@ im Fenster" = "swap +%@ in the window";
+"größter Footprint: %@ %@" = "largest footprint: %@ %@";
+"Empfehlung: RAM-Einstellung der VM prüfen" = "recommendation: check the VM's RAM setting";
+"### Speicher" = "### Memory";
+"komprimiert: %@" = "compressed: %@";
+"Pageins: %@/s (Spitze im Fenster), Pageouts: %@/s" = "Page-ins: %@/s (peak in the window), page-outs: %@/s";
+"Swap-Zuwachs im Fenster: +%@" = "Swap growth in the window: +%@";
+"Top Footprint: %@" = "Top footprint: %@";
+"Freier Speicher bis %@ (nur Info, kein Befund ohne Speicherdruck)" = "Free memory down to %@ (info only, no finding without memory pressure)";

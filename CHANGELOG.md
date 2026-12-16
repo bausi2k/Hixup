@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### Ursachenanalyse P1: Speicher und Auslagerung
+
+- Neue Messwerte im 5-s-Takt: Pageins und Pageouts pro Sekunde, belegter Swap und der Speicher-Footprint je Prozess; die Top 5 nach Speicher sind immer in der Auswahl (z. B. eine VM ohne CPU-Last)
+- Tiefenmessung am Marker: Top 5 nach Footprint über alle Benutzer per `top` (inkl. WindowServer)
+- **Geändert:** Speicherknappheit meldet nicht mehr bei wenig freiem Speicher allein. Befund nur bei Speicherdruck *Warnung/kritisch* oder bei anhaltenden Pageins mit wachsendem Swap; wenig freier Speicher bleibt als Info-Zeile im Bericht
+- Bericht: neuer Block *Speicher* mit Pageins/Pageouts, komprimiertem Speicher, Swap-Zuwachs und Top Footprint; bei einer VM der Hinweis auf ihre RAM-Einstellung
+
 ### Fix: Agent startete aus alter Build-Kopie
 
 - launchd löst den Login-Dienst per Bundle-ID auf und hat den Agent aus `.build/release` statt aus `/Applications` gestartet; neue Agent-Funktionen kamen so nicht an. `scripts/build-release.sh` meldet seine Build-Kopie nach dem DMG-Bau bei LaunchServices ab

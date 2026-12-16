@@ -6,6 +6,11 @@ public protocol SystemDetailProviding: Sendable {
     func thermalLevel() -> ThermalLevel
     func lowPowerMode() -> Bool
     func network() async -> NetworkDetail
+    func topMemory() async -> [MemoryConsumer]?
+}
+
+public extension SystemDetailProviding {
+    func topMemory() async -> [MemoryConsumer]? { nil }
 }
 
 /// Sammelt die Tiefenmessung fuer einen Marker aus einem austauschbaren Provider.
@@ -18,13 +23,15 @@ public struct SystemDetailCollector: Sendable {
 
     public func collect() async -> SystemDetail {
         let swap = provider.swapUsage()
+        async let topMemory = provider.topMemory()
         return SystemDetail(
             memoryPressure: provider.memoryPressure(),
             swapUsedBytes: swap.used,
             swapTotalBytes: swap.total,
             thermal: provider.thermalLevel(),
             lowPowerMode: provider.lowPowerMode(),
-            network: await provider.network()
+            network: await provider.network(),
+            topMemory: await topMemory
         )
     }
 }

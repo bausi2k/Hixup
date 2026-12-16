@@ -39,7 +39,8 @@ public struct SystemProcessLister: ProcessListing {
             residentBytes: info.pti_resident_size,
             cpuTimeNanoseconds: nanoseconds,
             energyNanojoules: usage?.ri_energy_nj ?? 0,
-            wakeups: usage.map { $0.ri_pkg_idle_wkups + $0.ri_interrupt_wkups } ?? 0
+            wakeups: usage.map { $0.ri_pkg_idle_wkups + $0.ri_interrupt_wkups } ?? 0,
+            footprintBytes: usage?.ri_phys_footprint
         )
     }
 
