@@ -29,6 +29,7 @@ targets:
       properties:
         CFBundleDisplayName: Hixup Agent
         LSUIElement: true
+        NSSupportsAutomaticTermination: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: casa.gruber.hixup.agent
@@ -51,6 +52,7 @@ targets:
       properties:
         CFBundleDisplayName: Hixup
         LSUIElement: false
+        NSSupportsAutomaticTermination: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: casa.gruber.hixup
