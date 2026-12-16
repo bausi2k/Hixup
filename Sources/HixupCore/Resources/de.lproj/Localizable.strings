@@ -259,3 +259,17 @@
 "Anderer Name" = "Anderer Name";
 "Doppelklick übernimmt. Andere Namen für Prozesse, die gerade nicht laufen." = "Doppelklick übernimmt. Andere Namen für Prozesse, die gerade nicht laufen.";
 "Diese Prozesse erfasst Hixup bei jeder Messung, auch ohne Last, z. B. Citrix Viewer." = "Diese Prozesse erfasst Hixup bei jeder Messung, auch ohne Last, z. B. Citrix Viewer.";
+
+/* Netzwerk: lokales Gateway, VPN, Funk */
+"Paketverlust lokales Gateway %@ %%" = "Paketverlust lokales Gateway %@ %%";
+"lokales Gateway %@ ms" = "lokales Gateway %@ ms";
+"iPhone-Hotspot" = "iPhone-Hotspot";
+"VPN-Strecke" = "VPN-Strecke";
+"Paketverlust im Tunnel %@ %%" = "Paketverlust im Tunnel %@ %%";
+"Tunnel %@ ms, üblich %@ ms" = "Tunnel %@ ms, üblich %@ ms";
+"WLAN %@: %@ GHz, Kanal %d, RSSI %d dBm, Rauschen %d dBm, %@ Mbit/s" = "WLAN %@: %@ GHz, Kanal %d, RSSI %d dBm, Rauschen %d dBm, %@ Mbit/s";
+"iPhone-Hotspot: %@" = "iPhone-Hotspot: %@";
+"ja" = "ja";
+"nein" = "nein";
+"VPN-Tunnel-Gateway: %@ (nur Info)" = "VPN-Tunnel-Gateway: %@ (nur Info)";
+"Lokales Gateway (%@): %@" = "Lokales Gateway (%@): %@";

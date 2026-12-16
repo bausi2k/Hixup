@@ -35,12 +35,53 @@ public struct SystemDetailProvider: SystemDetailProviding {
 
     public func network() async -> NetworkDetail {
         let route = Self.primaryRoute()
-        let kind = NetworkKind.classify(
-            interface: route.interface, wifiInterface: CWWiFiClient.shared().interface()?.interfaceName
-        )
+        let wifiClient = CWWiFiClient.shared().interface()
+        let kind = NetworkKind.classify(interface: route.interface, wifiInterface: wifiClient?.interfaceName)
+        let physical: (interface: String?, router: String?) = kind == .vpn ? Self.physicalRoute() : route
+        let localRouter = physical.router
+
         async let gateway = route.router.map { host in Self.ping(host) }?.value
         async let internet = route.interface == nil ? nil : Self.ping(internetHost).value
-        return NetworkDetail(interface: route.interface, kind: kind, gateway: await gateway, internet: await internet)
+        // Ohne VPN ist der Router der primaeren Route schon das lokale Gateway; nicht doppelt pingen.
+        async let local: LatencyProbe? = kind == .vpn ? localRouter.map { host in Self.ping(host) }?.value : nil
+
+        let wifi = physical.interface != nil && physical.interface == wifiClient?.interfaceName ? Self.wifiDetail(wifiClient) : nil
+        return NetworkDetail(
+            interface: route.interface, kind: kind, gateway: await gateway, internet: await internet,
+            physicalInterface: physical.interface,
+            localGateway: await local.map { LatencyProbe(host: physical.interface ?? "", averageMs: $0.averageMs, maxMs: $0.maxMs, packetLossPercent: $0.packetLossPercent) },
+            hotspot: NetworkClassifier.isIPhoneHotspot(router: localRouter),
+            wifi: wifi
+        )
+    }
+
+    /// Funkwerte ohne SSID/BSSID; Kanal und Pegel liefert CoreWLAN ohne Ortungsfreigabe.
+    private static func wifiDetail(_ interface: CWInterface?) -> WiFiDetail? {
+        guard let interface, let channel = interface.wlanChannel() else { return nil }
+        let band: WiFiBand = switch channel.channelBand {
+        case .band2GHz: .ghz2_4
+        case .band5GHz: .ghz5
+        case .band6GHz: .ghz6
+        default: WiFiBand(channel: channel.channelNumber)
+        }
+        return WiFiDetail(
+            band: band, channel: channel.channelNumber, rssi: interface.rssiValue(),
+            noise: interface.noiseMeasurement(), transmitRateMbps: interface.transmitRate()
+        )
+    }
+
+    /// Erste physische Schnittstelle (en*) mit Router, unabhaengig von der VPN-Route.
+    private static func physicalRoute() -> (interface: String?, router: String?) {
+        guard let store = SCDynamicStoreCreate(nil, "hixup" as CFString, nil, nil),
+              let keys = SCDynamicStoreCopyKeyList(store, "State:/Network/Service/[^/]+/IPv4" as CFString) as? [CFString]
+        else { return (nil, nil) }
+        let services = keys.compactMap { SCDynamicStoreCopyValue(store, $0) as? [String: Any] }
+        let candidates = services.compactMap { service -> (String, String)? in
+            guard let name = service["InterfaceName"] as? String, NetworkClassifier.isPhysical(name),
+                  let router = service["Router"] as? String else { return nil }
+            return (name, router)
+        }.sorted { $0.0 < $1.0 }
+        return (candidates.first?.0, candidates.first?.1)
     }
 
     /// Top 5 nach Footprint ueber alle Benutzer; `top` braucht dafuer keine Sonderrechte (~0,7 s).

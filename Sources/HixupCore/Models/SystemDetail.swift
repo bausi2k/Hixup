@@ -93,17 +93,95 @@ public struct LatencyProbe: Codable, Equatable, Sendable {
     }
 }
 
+/// WLAN-Band aus der Kanalnummer.
+public enum WiFiBand: String, Codable, Sendable {
+    case ghz2_4 = "2.4"
+    case ghz5 = "5"
+    case ghz6 = "6"
+
+    /// Kanaele 1–14 liegen im 2,4-GHz-Band, hoehere im 5-GHz-Band; 6 GHz liefert CoreWLAN als eigenes Band.
+    public init(channel: Int) {
+        self = channel <= 14 ? .ghz2_4 : .ghz5
+    }
+}
+
+/// Funkwerte der WLAN-Verbindung, ohne SSID und BSSID.
+public struct WiFiDetail: Codable, Equatable, Sendable {
+    public let band: WiFiBand
+    public let channel: Int
+    public let rssi: Int
+    public let noise: Int
+    public let transmitRateMbps: Double
+
+    public init(band: WiFiBand, channel: Int, rssi: Int, noise: Int, transmitRateMbps: Double) {
+        self.band = band
+        self.channel = channel
+        self.rssi = rssi
+        self.noise = noise
+        self.transmitRateMbps = transmitRateMbps
+    }
+}
+
 public struct NetworkDetail: Codable, Equatable, Sendable {
     public let interface: String?
     public let kind: NetworkKind
+    /// Router der primaeren Route; bei VPN das Gateway hinter dem Tunnel.
     public let gateway: LatencyProbe?
     public let internet: LatencyProbe?
+    /// Physische Schnittstelle unter einem VPN (z. B. en0); `nil` in alten Markern.
+    public let physicalInterface: String?
+    /// Router der physischen Schnittstelle (WLAN/Ethernet); `nil` in alten Markern.
+    public let localGateway: LatencyProbe?
+    /// Verbunden ueber einen iPhone-Hotspot; `nil` in alten Markern.
+    public let hotspot: Bool?
+    public let wifi: WiFiDetail?
 
-    public init(interface: String?, kind: NetworkKind, gateway: LatencyProbe?, internet: LatencyProbe?) {
+    public init(
+        interface: String?, kind: NetworkKind, gateway: LatencyProbe?, internet: LatencyProbe?,
+        physicalInterface: String? = nil, localGateway: LatencyProbe? = nil, hotspot: Bool? = nil, wifi: WiFiDetail? = nil
+    ) {
         self.interface = interface
         self.kind = kind
         self.gateway = gateway
         self.internet = internet
+        self.physicalInterface = physicalInterface
+        self.localGateway = localGateway
+        self.hotspot = hotspot
+        self.wifi = wifi
+    }
+
+    /// Gateway, das ueber das lokale Netz entscheidet: ohne VPN der Router, mit VPN der Router der physischen Schnittstelle.
+    public var effectiveLocalGateway: LatencyProbe? {
+        localGateway ?? (kind == .vpn ? nil : gateway)
+    }
+
+    /// Gateway hinter dem VPN-Tunnel; `nil` ohne VPN.
+    public var tunnelGateway: LatencyProbe? { kind == .vpn ? gateway : nil }
+}
+
+/// Reine Regeln zur Einordnung von Netzwerkdaten.
+public enum NetworkClassifier {
+    /// iPhone-Hotspots vergeben Adressen aus 172.20.10.0/28.
+    public static func isIPhoneHotspot(router: String?) -> Bool {
+        guard let parts = router?.split(separator: ".").compactMap({ Int($0) }), parts.count == 4 else { return false }
+        return parts[0] == 172 && parts[1] == 20 && parts[2] == 10 && (0..<16).contains(parts[3])
+    }
+
+    static func isPhysical(_ interface: String) -> Bool { interface.hasPrefix("en") }
+}
+
+/// Uebliche Laufzeit durch den VPN-Tunnel aus frueheren Markern.
+public enum VPNBaseline {
+    public static let lookback: TimeInterval = 7 * 86_400
+    public static let minimumMarkers = 3
+
+    /// Mittel der Tunnel-Latenz frueherer VPN-Marker der letzten 7 Tage; `nil` bei weniger als 3 Werten.
+    public static func meanTunnelMs(markers: [Marker], before date: Date) -> Double? {
+        let values = markers
+            .filter { $0.timestamp < date && $0.timestamp >= date.addingTimeInterval(-lookback) }
+            .compactMap { $0.detail?.network.tunnelGateway?.averageMs }
+        guard values.count >= minimumMarkers else { return nil }
+        return values.reduce(0, +) / Double(values.count)
     }
 }
 

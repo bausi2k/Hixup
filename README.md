@@ -180,6 +180,8 @@ Zusätzlich liest Hixup am Marker die fünf Prozesse mit dem größten Speicher-
 
 **Befund CPU je App:** Prozesse werden über die äußerste `.app` im Pfad ihrer App zugeordnet (`ProcessSample.appName`). Liegt eine App mit allen Helfern in drei aufeinanderfolgenden Messpunkten (ca. 15 s) über 80 %, meldet die Marker-Diagnose *Hohe CPU-Last* (Mittel) mit App, Prozesszahl und Spitze (`AppLoadAnalysis`). Das wirkt nur in der Diagnose; die Alarm-Regel bleibt bei 200 % / 120 s. Rangliste und Dashboard gruppieren weiterhin nach Prozessname.
 
+**Netzwerk am Marker:** Hixup pingt das Gateway der primären Route und, wenn diese ein VPN ist, zusätzlich den Router der physischen Schnittstelle (`SCDynamicStore`, `State:/Network/Service/*/IPv4`). *Netzwerkprobleme* gilt nur für das lokale Gateway (über 20 ms, über 1 % Verlust) und das Internet. Die Strecke durch den Tunnel bewertet der Befund *VPN-Strecke* (Verlust ab 5 %, oder doppelte Latenz gegenüber dem Mittel früherer VPN-Marker der letzten 7 Tage, `VPNBaseline`). WLAN-Werte kommen aus CoreWLAN (`wlanChannel`, `rssiValue`, `noiseMeasurement`, `transmitRate`) und brauchen keine Ortungsfreigabe; SSID und BSSID liest Hixup nicht. Ein iPhone-Hotspot wird am Netz 172.20.10.0/28 erkannt.
+
 ## Marker-Export für KI
 
 Im Dashboard erzeugt "Für KI exportieren" (Bereich Ereignisse) einen Markdown-Bericht mit den Messwerten rund um die Marker (±5 Minuten), der Tiefenmessung, Systeminfos und einem Analyseauftrag. Der Bericht landet in der Zwischenablage oder in einer Datei und lässt sich direkt in eine KI einfügen. Er enthält nur Prozessnamen und Messwerte. Ein einzelner Marker lässt sich per Rechtsklick exportieren.
