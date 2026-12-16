@@ -234,6 +234,11 @@ public struct MarkerReportBuilder: Sendable {
             lines.append(t("Lokales Gateway (%@): %@", network.physicalInterface ?? local.host, latencyText(local)))
         }
         if let internet = network.internet { lines.append(t("Internet (%@): %@", internet.host, latencyText(internet))) }
+        if let bluetooth = detail.bluetooth {
+            var text = t("Bluetooth: Tastatur %d, Maus/Trackpad %d, Headset %d", bluetooth.keyboards, bluetooth.pointers, bluetooth.headsets)
+            if bluetooth.headsetTelephony { text += " " + t("(Telefonie-Modus)") }
+            lines.append(text)
+        }
         return lines
     }
 

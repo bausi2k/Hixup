@@ -1,7 +1,7 @@
 import Foundation
 
 public enum DiagnosisCause: String, Sendable, CaseIterable {
-    case memory, cpu, energy, thermal, network, vpn, hixup, none, noData
+    case memory, cpu, energy, thermal, network, vpn, radio, hixup, none, noData
 }
 
 public enum DiagnosisConfidence: Int, Comparable, Sendable {
@@ -54,6 +54,7 @@ public struct MarkerDiagnosis: Sendable {
             thermalFinding(marker.detail),
             networkFinding(marker.detail),
             vpnFinding(marker.detail, baselineMs: vpnBaselineMs),
+            radioFinding(marker.detail),
             hixupFinding(offenders)
         ].compactMap { $0 }
 
@@ -197,6 +198,27 @@ public struct MarkerDiagnosis: Sendable {
         return DiagnosisFinding(
             cause: .vpn, confidence: .low, title: t("VPN-Strecke"),
             evidence: t("Tunnel %@ ms, üblich %@ ms", num(average), num(baselineMs))
+        )
+    }
+
+    /// Bluetooth-Eingabegeraete und WLAN teilen sich das 2,4-GHz-Band; ein iPhone-Hotspot nutzt zusaetzlich
+    /// Bluetooth. Ab zwei Eingabegeraeten Mittel, mit Headset im Telefonie-Modus Hoch.
+    private func radioFinding(_ detail: SystemDetail?) -> DiagnosisFinding? {
+        guard let detail, let bluetooth = detail.bluetooth, bluetooth.inputDevices >= 2 else { return nil }
+        let network = detail.network
+        let twoPointFour = network.wifi?.band == .ghz2_4
+        let hotspot = network.hotspot == true
+        guard twoPointFour || hotspot else { return nil }
+
+        var parts: [String] = []
+        if twoPointFour { parts.append(t("WLAN im 2,4-GHz-Band")) }
+        if hotspot { parts.append(t("iPhone-Hotspot")) }
+        parts.append(t("%d Bluetooth-Eingabegeräte", bluetooth.inputDevices))
+        if bluetooth.headsetTelephony { parts.append(t("Headset im Telefonie-Modus")) }
+        parts.append(t("Empfehlung: 5-GHz-Netz, Kabel oder Hotspot per USB; Headset über eigenen Dongle"))
+        return DiagnosisFinding(
+            cause: .radio, confidence: bluetooth.headsetTelephony ? .high : .medium,
+            title: t("Bluetooth/WLAN-Konflikt"), evidence: parts.joined(separator: "; ")
         )
     }
 
