@@ -73,8 +73,6 @@
 "Beobachtete Prozesse" = "Watched processes";
 "Hotkey" = "Hotkey";
 "Setzt in jeder App eine Markierung \"jetzt ruckelt es\" im Verlauf. Läuft über den Hintergrunddienst." = "Sets a \"it's stuttering now\" marker in the history from any app. Runs via the background service.";
-"Sichern" = "Save";
-"Gesichert. Der Dienst übernimmt es bei der nächsten Messung." = "Saved. The service picks it up at the next sample.";
 "Fehler: %@" = "Error: %@";
 "Sprache" = "Language";
 "System" = "System";

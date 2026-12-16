@@ -73,8 +73,6 @@
 "Beobachtete Prozesse" = "Beobachtete Prozesse";
 "Hotkey" = "Hotkey";
 "Setzt in jeder App eine Markierung \"jetzt ruckelt es\" im Verlauf. Läuft über den Hintergrunddienst." = "Setzt in jeder App eine Markierung \"jetzt ruckelt es\" im Verlauf. Läuft über den Hintergrunddienst.";
-"Sichern" = "Sichern";
-"Gesichert. Der Dienst übernimmt es bei der nächsten Messung." = "Gesichert. Der Dienst übernimmt es bei der nächsten Messung.";
 "Fehler: %@" = "Fehler: %@";
 "Sprache" = "Sprache";
 "System" = "System";
