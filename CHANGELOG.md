@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### App-Icon: hörbarer Hix
+
+- An der Spitze der EKG-Kurve strahlen Schallbögen nach rechts ab (der hörbare "Hix"); ab 64 px drei Bögen, bei 32–63 px zwei, darunter keine, damit kleine Größen lesbar bleiben
+
 ## [0.9.0] – Hixup schnüffelt Alarme
 
 Alarme lassen sich wie Marker analysieren (Detailfenster, Tiefenmessung, KI-Bericht), der Empfindlichkeits-Regler läuft über die volle Breite, die README ist auf Stand (Architektur, Weiterarbeiten, offene Punkte).

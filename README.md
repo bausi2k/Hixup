@@ -63,7 +63,7 @@ Das Icon wird per Script erzeugt und als Asset Catalog (`Apps/Shared/Assets.xcas
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift scripts/make-icon.swift
 ```
 
-Das Menueleisten-Symbol bleibt das monochrome SF Symbol `waveform.path.ecg` (Apple HIG).
+An der Spitze der Kurve strahlen Schallboegen ab (der hoerbare "Hix"); kleine Groessen zeigen weniger oder keine Boegen. Das Menueleisten-Symbol bleibt das monochrome SF Symbol `waveform.path.ecg` (Apple HIG).
 
 ## Hintergrunddienst
 
