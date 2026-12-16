@@ -5,7 +5,7 @@ struct SettingsView: View {
     @State private var interval: Double
     @State private var retentionDays: Int
     @State private var topCount: Int
-    @State private var watched: String
+    @State private var watched: WatchedProcessList
     @State private var memoryLow: Double
     @State private var cpuPercent: Double
     @State private var energyWatts: Double
@@ -34,7 +34,7 @@ struct SettingsView: View {
         _sendCrashReports = State(initialValue: settings.sendCrashReports)
         _markerSound = State(initialValue: settings.markerSound)
         _lastLevel = State(initialValue: SensitivityLevel.matching(settings) ?? .borderCollie)
-        _watched = State(initialValue: settings.watchedProcessNames.joined(separator: "\n"))
+        _watched = State(initialValue: WatchedProcessList(names: settings.watchedProcessNames))
     }
 
     @Environment(LanguageModel.self) private var languageModel
@@ -67,14 +67,11 @@ struct SettingsView: View {
                 Text(L10n.tr("Kürzere Intervalle erkennen Spitzen genauer, brauchen aber mehr Speicherplatz."))
             }
             Section {
-                TextEditor(text: $watched)
-                    .font(.body.monospaced())
-                    .frame(height: 80)
-                    .accessibilityLabel(L10n.tr("Beobachtete Prozesse"))
+                WatchedProcessesEditor(list: $watched)
             } header: {
                 Text(L10n.tr("Immer erfassen"))
             } footer: {
-                Text(L10n.tr("Prozessnamen, getrennt durch Komma oder Zeilenumbruch, z. B. Citrix Viewer."))
+                Text(L10n.tr("Diese Prozesse erfasst Hixup bei jeder Messung, auch ohne Last, z. B. Citrix Viewer."))
             }
             Section {
                 @Bindable var languageModel = languageModel
@@ -204,7 +201,7 @@ struct SettingsView: View {
     private func save() {
         let settings = AgentSettings(
             sampleInterval: interval, retentionDays: retentionDays,
-            watchedProcessNames: AgentSettings.parseWatchedNames(watched), topProcessCount: topCount,
+            watchedProcessNames: watched.names, topProcessCount: topCount,
             memoryLowPercent: memoryLow, processCPUPercent: cpuPercent, processEnergyWatts: energyWatts,
             memoryMinimumSeconds: memorySeconds, loadMinimumSeconds: loadSeconds,
             systemCPUPercent: systemCPU, language: languageModel.language, memoryPressureAlerts: pressureAlerts,

@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Immer erfassen: Liste mit +/−
+
+- Die Prozesse unter *Immer erfassen* stehen in einer Liste mit +/− statt in einem Freitextfeld
+- **+** wählt aus den laufenden Prozessen (dieselben Namen, die Hixup misst; mit Suche und App-Symbol) oder nimmt einen anderen Namen an; **−** oder die Entf-Taste entfernen die Auswahl. Leere Namen und Duplikate werden ignoriert
+
 ### Ursachenanalyse P1: CPU-Last je App
 
 - Prozesse merken sich ihre App (äußerste `.app` im Pfad), damit Helfer wie "Google Chrome Helper (Renderer)" zur App zählen

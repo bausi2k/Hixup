@@ -148,6 +148,8 @@ Hinweis: Der Agent wird von launchd per Bundle-ID gefunden. Jede registrierte Ko
 
 Im Einstellungsfenster stellst Du ein, ab wann Hixup warnt (freier Speicher, Prozess-CPU, Prozess-Energie) und wie lange der Zustand anhalten muss. Der Agent uebernimmt Aenderungen bei der naechsten Messung; Popover und Dashboard nutzen dieselben Werte.
 
+Unter *Immer erfassen* pflegst Du Prozesse, die Hixup bei jeder Messung aufnimmt, auch ohne Last. **+** zeigt die laufenden Prozesse mit genau den Namen, die Hixup misst (`SystemProcessLister`), damit es keine Tippfehler gibt; Namen nicht laufender Prozesse gibst Du unten im Popover ein. `WatchedProcessList` verhindert leere Einträge und Duplikate.
+
 ## Gesamt-CPU
 
 Neben der Last einzelner Prozesse misst der Agent die Gesamtauslastung aller Kerne. Sie enthaelt auch Last, die keinem erfassten Prozess zugeordnet ist (z. B. `kernel_task`, das ueber die Prozessliste nicht sichtbar ist). Die Regel "Gesamt-CPU-Last hoch" warnt, wenn sie laenger ueber der Schwelle liegt.

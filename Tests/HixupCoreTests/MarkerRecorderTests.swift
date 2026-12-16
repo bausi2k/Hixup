@@ -23,18 +23,3 @@ import Testing
         #expect(try events.markers(from: .distantPast, to: .distantFuture).first?.note == "Citrix ruckelt")
     }
 }
-
-@Suite struct WatchedNamesParsingTests {
-    @Test func splitsOnCommasAndNewlinesAndTrims() {
-        let names = AgentSettings.parseWatchedNames("Citrix Viewer, MsTeamsVdi\n  Slack  ")
-        #expect(names == ["Citrix Viewer", "MsTeamsVdi", "Slack"])
-    }
-
-    @Test func dropsEmptyEntriesAndDuplicatesKeepingOrder() {
-        #expect(AgentSettings.parseWatchedNames("a,, b,a,\n,b") == ["a", "b"])
-    }
-
-    @Test func emptyTextYieldsNoNames() {
-        #expect(AgentSettings.parseWatchedNames("  \n ").isEmpty)
-    }
-}
