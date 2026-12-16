@@ -8,11 +8,14 @@ public struct TrendPoint: Equatable, Sendable {
     public let energyWatts: Double
     /// Gesamtauslastung aller Kerne (0...100); `nil` in aelteren Snapshots.
     public let systemCPUPercent: Double?
+    /// Leistungsaufnahme des ganzen Macs; `nil` ohne Telemetrie.
+    public let systemPowerWatts: Double?
 
     init(
         timestamp: Date, availableMemoryPercent: Double, cpuPercent: Double, energyWatts: Double,
-        systemCPUPercent: Double?
+        systemCPUPercent: Double?, systemPowerWatts: Double? = nil
     ) {
+        self.systemPowerWatts = systemPowerWatts
         self.timestamp = timestamp
         self.availableMemoryPercent = availableMemoryPercent
         self.cpuPercent = cpuPercent
@@ -26,6 +29,7 @@ public struct TrendPoint: Equatable, Sendable {
         cpuPercent = snapshot.processes.reduce(0) { $0 + $1.cpuPercent }
         energyWatts = snapshot.processes.reduce(0) { $0 + $1.energyWatts }
         systemCPUPercent = snapshot.systemCPUPercent
+        systemPowerWatts = snapshot.systemPowerWatts
     }
 }
 

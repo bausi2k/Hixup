@@ -53,14 +53,28 @@ struct DashboardView: View {
                 cpuChart(history, threshold: settings.systemCPUPercent)
             }
             GridRow {
-                HistoryChart(
-                    title: L10n.tr("Energie der Apps (geschätzt)"), unit: "W",
-                    points: history.points.map { ($0.timestamp, $0.energyWatts) },
-                    tint: .orange, alerts: history.alerts, markers: history.markers,
-                    focusedTime: model.focusedTime
-                )
+                energyChart(history)
                 offenders(history.offenders)
             }
+        }
+    }
+
+    /// Mit Telemetrie: Leistung des ganzen Macs, die Energie der Apps gestrichelt daneben; sonst nur die Apps.
+    @ViewBuilder
+    private func energyChart(_ history: History) -> some View {
+        let apps = history.points.map { ($0.timestamp, $0.energyWatts) }
+        let system = history.points.compactMap { point in point.systemPowerWatts.map { (point.timestamp, $0) } }
+        if system.isEmpty {
+            HistoryChart(
+                title: L10n.tr("Energie der Apps (geschätzt)"), unit: "W", points: apps,
+                tint: .orange, alerts: history.alerts, markers: history.markers, focusedTime: model.focusedTime
+            )
+        } else {
+            HistoryChart(
+                title: L10n.tr("Leistung Mac gesamt"), unit: "W", points: system,
+                tint: .orange, alerts: history.alerts, markers: history.markers, focusedTime: model.focusedTime,
+                secondary: (L10n.tr("Apps (geschätzt)"), apps)
+            )
         }
     }
 

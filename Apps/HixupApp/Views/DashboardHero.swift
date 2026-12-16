@@ -89,15 +89,28 @@ struct DashboardHero: View {
                 title: L10n.tr("CPU gesamt"), value: latest.flatMap(\.systemCPUPercent).map(percent),
                 symbol: "cpu", isBeyond: latest?.systemCPUPercent.map { $0 > settings.systemCPUPercent } ?? false
             )
+            powerTile(latest)
+            FigureTile(
+                title: L10n.tr("Alarme im Zeitraum"), value: "\(history.alerts.count)",
+                symbol: "bell", isBeyond: !history.alerts.isEmpty
+            )
+        }
+    }
+
+    /// Mit Telemetrie die gemessene Leistung des ganzen Macs, sonst die geschaetzte Energie der Apps.
+    @ViewBuilder
+    private func powerTile(_ latest: TrendPoint?) -> some View {
+        if let watts = latest?.systemPowerWatts {
+            FigureTile(
+                title: L10n.tr("Leistung Mac"), value: StatusPresentation.energyText(watts), symbol: "bolt", isBeyond: false
+            )
+            .help(L10n.tr("Gemessene Leistungsaufnahme des ganzen Macs inklusive Display. Davon die Apps (geschätzt): %@", StatusPresentation.energyText(latest?.energyWatts ?? 0)))
+        } else {
             FigureTile(
                 title: L10n.tr("Energie der Apps"), value: latest.map { StatusPresentation.energyText($0.energyWatts) },
                 symbol: "bolt", isBeyond: false
             )
             .help(L10n.tr("Summe der vom System geschätzten Energie der erfassten Apps (CPU). Display, Grafik und das restliche System fehlen; der Mac braucht insgesamt deutlich mehr."))
-            FigureTile(
-                title: L10n.tr("Alarme im Zeitraum"), value: "\(history.alerts.count)",
-                symbol: "bell", isBeyond: !history.alerts.isEmpty
-            )
         }
     }
 
