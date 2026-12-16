@@ -45,7 +45,7 @@ public struct MarkerDiagnosis: Sendable {
         ).evaluate(snapshots: snapshots, now: snapshots.map(\.timestamp).max() ?? marker.timestamp).offenders
 
         var findings = [
-            memoryFinding(marker.detail, windowPressure: snapshots.compactMap(\.memoryPressure).max { $0.numeric < $1.numeric }, metrics: metrics, settings: settings),
+            memoryFinding(marker.detail, windowPressure: snapshots.compactMap(\.memoryPressure).max { $0.numeric < $1.numeric }, metrics: metrics, snapshots: snapshots),
             cpuFinding(metrics: metrics, offenders: offenders, settings: settings),
             energyFinding(offenders: offenders, settings: settings),
             thermalFinding(marker.detail),
@@ -73,28 +73,42 @@ public struct MarkerDiagnosis: Sendable {
 
     // MARK: - Regeln
 
+    /// Speicher ist erst ein Befund, wenn das System spuerbar auslagert: Druck "Warnung"/"kritisch" oder
+    /// anhaltende Pageins bei wachsendem Swap. Wenig freier Speicher allein ist auf macOS normal (Cache).
     private func memoryFinding(
-        _ detail: SystemDetail?, windowPressure: MemoryPressureLevel?, metrics: MarkerMetrics, settings: AgentSettings
+        _ detail: SystemDetail?, windowPressure: MemoryPressureLevel?, metrics: MarkerMetrics, snapshots: [Snapshot]
     ) -> DiagnosisFinding? {
         let pressure = [detail?.memoryPressure, windowPressure].compactMap { $0 }.max { $0.numeric < $1.numeric } ?? .normal
-        let lowest = metrics.freeMemory.peak
-        let belowThreshold = lowest.map { $0 < settings.memoryLowPercent } ?? false
-        let swapHigh = (detail?.swapUsedBytes ?? 0) > 2 * 1_073_741_824
+        let swapGrowing = (metrics.swapGrowthBytes ?? 0) >= Self.swapGrowthBytes
 
         var confidence: DiagnosisConfidence?
         switch pressure {
         case .critical: confidence = .high
-        case .warning: confidence = belowThreshold ? .high : .medium
-        case .normal: confidence = belowThreshold || swapHigh ? .medium : nil
+        case .warning: confidence = metrics.sustainedPaging ? .high : .medium
+        case .normal: confidence = metrics.sustainedPaging && swapGrowing ? .medium : nil
         }
         guard let confidence else { return nil }
 
         var parts = [t("Speicherdruck: %@", pressure.name(language: language))]
-        if let lowest { parts.append(t("freier Speicher bis %@ %% (Schwelle %@ %%)", num(lowest), num(settings.memoryLowPercent))) }
-        if let detail {
-            parts.append(t("Swap %@ von %@", bytes(detail.swapUsedBytes), bytes(detail.swapTotalBytes)))
+        if let peak = metrics.pageins.peak, peak > 0 { parts.append(t("Pageins bis %@/s", num(peak))) }
+        if let growth = metrics.swapGrowthBytes, growth > 0 { parts.append(t("Swap +%@ im Fenster", bytes(UInt64(growth)))) }
+        if let detail { parts.append(t("Swap %@ von %@", bytes(detail.swapUsedBytes), bytes(detail.swapTotalBytes))) }
+        if let top = Self.largestConsumer(detail: detail, snapshots: snapshots) {
+            parts.append(t("größter Footprint: %@ %@", top.name, bytes(top.bytes)))
+            if top.isVirtualMachine { parts.append(t("Empfehlung: RAM-Einstellung der VM prüfen")) }
         }
         return DiagnosisFinding(cause: .memory, confidence: confidence, title: t("Speicherknappheit"), evidence: parts.joined(separator: "; "))
+    }
+
+    /// Mindestzuwachs des Swaps im Fenster, ab dem Auslagern als echt gilt.
+    static let swapGrowthBytes: Int64 = 64 * 1_048_576
+
+    /// Groesster Verbraucher: aus der Tiefenmessung (alle Benutzer), sonst aus dem letzten Messpunkt.
+    static func largestConsumer(detail: SystemDetail?, snapshots: [Snapshot]) -> MemoryConsumer? {
+        if let first = detail?.topMemory?.first { return first }
+        let latest = snapshots.max { $0.timestamp < $1.timestamp }
+        return latest?.processes.max { $0.memoryBytes < $1.memoryBytes }
+            .map { MemoryConsumer(name: $0.name, bytes: $0.memoryBytes) }
     }
 
     private func cpuFinding(metrics: MarkerMetrics, offenders: [Offender], settings: AgentSettings) -> DiagnosisFinding? {

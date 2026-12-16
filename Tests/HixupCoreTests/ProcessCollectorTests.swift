@@ -75,7 +75,8 @@ private func proc(
     @Test func topNLimitsResultCount() throws {
         let batch = (1...10).map { proc(Int32($0), "p\($0)", cpuNs: 0) }
         let collector = ProcessCollector(lister: StubProcessLister([batch]))
-        #expect(try collector.collect(at: t0, topCount: 3).count == 3)
+        // Top 3 nach CPU plus die Top 5 nach Speicher, die noch nicht dabei sind (gleich gross: nach PID).
+        #expect(try collector.collect(at: t0, topCount: 3).count == 5)
     }
 
     @Test func watchedNamesAreAlwaysIncludedEvenOutsideTopN() throws {
@@ -83,7 +84,7 @@ private func proc(
         let collector = ProcessCollector(lister: StubProcessLister([batch]))
         let result = try collector.collect(at: t0, topCount: 2, watchedNames: ["Citrix Viewer"])
         #expect(result.contains { $0.name == "Citrix Viewer" })
-        #expect(result.count == 3)
+        #expect(result.count == 6)
     }
 
     @Test func systemListerSeesCurrentProcess() throws {
@@ -149,7 +150,7 @@ private func proc(
     @Test func processesWithoutEnergyUseAreNotAddedToTheSelection() throws {
         let batch = (1...10).map { proc(Int32($0), "p\($0)", cpuNs: 0) }
         let result = try ProcessCollector(lister: StubProcessLister([batch])).collect(at: t0, topCount: 3)
-        #expect(result.count == 3)
+        #expect(result.count == 5)
     }
 
     @Test func legacyProcessSampleJSONWithoutEnergyFieldsStillDecodes() throws {

@@ -149,6 +149,15 @@ public struct MarkerReportBuilder: Sendable {
         if let alert = subject.alert { lines += ["- " + triggerText(alert), ""] }
         lines += detailLines(marker.detail)
 
+        let memoryStart = marker.timestamp.addingTimeInterval(-window)
+        let memoryEnd = marker.timestamp.addingTimeInterval(window)
+        let memory = memorySummary(
+            marker: marker,
+            snapshots: input.snapshots.filter { $0.timestamp >= memoryStart && $0.timestamp <= memoryEnd },
+            memoryLowPercent: input.settings.memoryLowPercent
+        )
+        if !memory.isEmpty { lines += ["", t("### Speicher")] + memory.map { "- " + $0 } }
+
         let start = marker.timestamp.addingTimeInterval(-window)
         let end = marker.timestamp.addingTimeInterval(window)
         let inWindow = input.snapshots.filter { $0.timestamp >= start && $0.timestamp <= end }
@@ -210,6 +219,37 @@ public struct MarkerReportBuilder: Sendable {
         lines.append(t("Netzwerk: %@", network.kind.name(language: language) + interface))
         if let gateway = network.gateway { lines.append(t("Router (%@): %@", gateway.host, latencyText(gateway))) }
         if let internet = network.internet { lines.append(t("Internet (%@): %@", internet.host, latencyText(internet))) }
+        return lines
+    }
+
+    /// Speicher-Block: Auslagerung, Swap-Zuwachs und groesste Verbraucher. Wenig freier Speicher
+    /// erscheint nur als Info, weil macOS freien Speicher als Cache nutzt.
+    public func memorySummary(
+        marker: Marker, snapshots: [Snapshot], memoryLowPercent: Double = AgentSettings.defaults.memoryLowPercent
+    ) -> [String] {
+        let metrics = MarkerMetrics.compute(marker: marker, snapshots: snapshots)
+        let latest = snapshots.max { $0.timestamp < $1.timestamp }
+        var lines: [String] = []
+
+        if let peak = metrics.pageins.peak {
+            let pageouts = snapshots.compactMap { $0.paging?.pageoutsPerSecond }.max() ?? 0
+            let compressed = latest.map { ", " + t("komprimiert: %@", bytesText($0.memory.compressedBytes)) } ?? ""
+            lines.append(t("Pageins: %@/s (Spitze im Fenster), Pageouts: %@/s", number(peak, fraction: 0), number(pageouts, fraction: 0)) + compressed)
+        }
+        if let growth = metrics.swapGrowthBytes, growth > 0 {
+            lines.append(t("Swap-Zuwachs im Fenster: +%@", bytesText(UInt64(growth))))
+        }
+        let consumers = marker.detail?.topMemory ?? latest.map { snapshot in
+            snapshot.processes.sorted { $0.memoryBytes > $1.memoryBytes }
+                .prefix(ProcessCollector.memoryTopCount)
+                .map { MemoryConsumer(name: $0.name, bytes: $0.memoryBytes) }
+        } ?? []
+        if !consumers.isEmpty {
+            lines.append(t("Top Footprint: %@", consumers.map { "\($0.name) \(bytesText($0.bytes))" }.joined(separator: " · ")))
+        }
+        if let lowest = metrics.freeMemory.peak, lowest < memoryLowPercent {
+            lines.append(t("Freier Speicher bis %@ (nur Info, kein Befund ohne Speicherdruck)", percentText(lowest)))
+        }
         return lines
     }
 

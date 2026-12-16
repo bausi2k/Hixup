@@ -115,11 +115,14 @@ public struct SystemDetail: Codable, Equatable, Sendable {
     public let thermal: ThermalLevel
     public let lowPowerMode: Bool
     public let network: NetworkDetail
+    /// Top 5 nach Speicher-Footprint ueber alle Benutzer (aus `top`); `nil` in alten Markern.
+    public let topMemory: [MemoryConsumer]?
 
     public init(
         memoryPressure: MemoryPressureLevel, swapUsedBytes: UInt64, swapTotalBytes: UInt64,
-        thermal: ThermalLevel, lowPowerMode: Bool, network: NetworkDetail
+        thermal: ThermalLevel, lowPowerMode: Bool, network: NetworkDetail, topMemory: [MemoryConsumer]? = nil
     ) {
+        self.topMemory = topMemory
         self.memoryPressure = memoryPressure
         self.swapUsedBytes = swapUsedBytes
         self.swapTotalBytes = swapTotalBytes

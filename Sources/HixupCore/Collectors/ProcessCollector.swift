@@ -10,11 +10,14 @@ public struct RawProcess: Equatable, Sendable {
     public var energyNanojoules: UInt64
     /// Kumulierte Aufweck-Ereignisse (Idle-Wakeups + Interrupts).
     public var wakeups: UInt64
+    /// Speicher-Footprint; `nil`, wenn das System den Zugriff verweigert.
+    public var footprintBytes: UInt64?
 
     public init(
         pid: Int32, name: String, residentBytes: UInt64, cpuTimeNanoseconds: UInt64,
-        energyNanojoules: UInt64 = 0, wakeups: UInt64 = 0
+        energyNanojoules: UInt64 = 0, wakeups: UInt64 = 0, footprintBytes: UInt64? = nil
     ) {
+        self.footprintBytes = footprintBytes
         self.pid = pid
         self.name = name
         self.residentBytes = residentBytes
@@ -67,7 +70,8 @@ public final class ProcessCollector: @unchecked Sendable {
                 residentBytes: process.residentBytes,
                 cpuPercent: rates.cpuPercent,
                 energyWatts: rates.energyWatts,
-                wakeupsPerSecond: rates.wakeupsPerSecond
+                wakeupsPerSecond: rates.wakeupsPerSecond,
+                footprintBytes: process.footprintBytes
             )
         }
 
@@ -100,7 +104,11 @@ public final class ProcessCollector: @unchecked Sendable {
         current >= previous ? current - previous : 0
     }
 
-    /// Top-N nach CPU, dazu Top-N nach Energie (nur Prozesse mit Verbrauch) und alle beobachteten Prozesse.
+    /// Feste Anzahl der Prozesse mit dem groessten Speicher-Footprint, unabhaengig von `topCount`.
+    public static let memoryTopCount = 5
+
+    /// Top-N nach CPU, dazu Top-N nach Energie (nur Prozesse mit Verbrauch), die Top 5 nach Speicher
+    /// und alle beobachteten Prozesse.
     private func select(from samples: [ProcessSample], topCount: Int, watchedNames: Set<String>) -> [ProcessSample] {
         let limit = max(topCount, 0)
         let byCPU = samples.sorted {
@@ -115,7 +123,13 @@ public final class ProcessCollector: @unchecked Sendable {
             .prefix(limit)
         selected.formUnion(topEnergy.map(\.pid))
 
+        let topMemory = samples
+            .sorted { $0.memoryBytes != $1.memoryBytes ? $0.memoryBytes > $1.memoryBytes : $0.pid < $1.pid }
+            .prefix(Self.memoryTopCount)
+            .filter { !selected.contains($0.pid) }
+        selected.formUnion(topMemory.map(\.pid))
+
         let watched = byCPU.filter { watchedNames.contains($0.name) && !selected.contains($0.pid) }
-        return topCPU + topEnergy + watched
+        return topCPU + topEnergy + topMemory + watched
     }
 }

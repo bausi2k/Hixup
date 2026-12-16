@@ -46,11 +46,6 @@ private func diagnose(_ detail: SystemDetail?, snapshots: [Snapshot] = [snap(1_0
         #expect(findings.first?.confidence == .medium)
     }
 
-    @Test func lowFreeMemoryBelowTheThresholdIsFlaggedEvenWithNormalPressure() {
-        let findings = diagnose(detail(), snapshots: [snap(1_000, available: 9)])
-        #expect(findings.first?.cause == .memory)
-    }
-
     @Test func highSystemCPUNamesTheMainConsumer() {
         let findings = diagnose(detail(), snapshots: [snap(900, cpu: 95, process: "Citrix Viewer", processCPU: 310), snap(1_000, cpu: 96, process: "Citrix Viewer", processCPU: 300)])
         let cpu = findings.first { $0.cause == .cpu }
