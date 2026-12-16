@@ -147,7 +147,7 @@ Hixup gibt es auf Deutsch und Englisch. In den Einstellungen waehlt "Sprache" zw
 
 ## Dock und Menueleiste
 
-Hixup laeuft als normale App mit Dock-Symbol und Hauptfenster. In den Einstellungen lassen sich Dock-Symbol und Menueleisten-Symbol getrennt abschalten, mindestens eines bleibt aktiv. Ohne Dock-Symbol arbeitet Hixup als reine Menueleisten-App; das Menueleisten-Symbol zeigt dann Status und Popover.
+Hixup ist eine Dock-App mit Hauptfenster und Menues; das Menueleisten-Symbol ist ein Helfer (Vorbild Docker Desktop). Mit Helfer steht Hixup nur im Dock, solange ein Fenster offen ist (`AppVisibility.showsDockIcon(windowOpen:)`); das Schliessen des Dashboards beendet die App nicht. Erneutes Oeffnen oder ein Dock-Klick ohne Fenster oeffnet das Dashboard. Das Ablage-Menue enthaelt "Dashboard öffnen" (⌘0) und "Marker setzen". In den Einstellungen lassen sich Dock-Symbol und Menueleisten-Symbol getrennt abschalten, mindestens eines bleibt aktiv.
 
 ## Notarisierung
 

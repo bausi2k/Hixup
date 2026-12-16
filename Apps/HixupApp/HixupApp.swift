@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct HixupApp: App {
+    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
     @State private var service = AgentServiceController()
     @State private var model = StatusModel()
     @State private var dashboard = DashboardModel()
@@ -21,6 +22,7 @@ struct HixupApp: App {
             DashboardView(status: model, model: dashboard).environment(language)
         }
         .defaultLaunchBehavior(visibility.value.showInDock ? .presented : .suppressed)
+        .commands { HixupCommands(model: model) }
 
         Settings {
             SettingsView().environment(language).environment(visibility)

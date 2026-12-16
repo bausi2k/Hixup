@@ -84,7 +84,7 @@
 "Darstellung" = "Darstellung";
 "Im Dock anzeigen" = "Im Dock anzeigen";
 "Menüleisten-Symbol anzeigen" = "Menüleisten-Symbol anzeigen";
-"Mindestens eines von beiden bleibt aktiv, damit Hixup erreichbar bleibt." = "Mindestens eines von beiden bleibt aktiv, damit Hixup erreichbar bleibt.";
+"Mindestens eines von beiden bleibt aktiv. Mit Menüleisten-Symbol steht Hixup nur im Dock, solange ein Fenster offen ist." = "Mindestens eines von beiden bleibt aktiv. Mit Menüleisten-Symbol steht Hixup nur im Dock, solange ein Fenster offen ist.";
 "%d s" = "%d s";
 "%d Min." = "%d Min.";
 "%d Std." = "%d Std.";

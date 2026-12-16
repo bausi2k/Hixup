@@ -31,4 +31,22 @@ import Testing
         #expect(none.normalized() == .defaults)
         #expect(AppVisibility.defaults.normalized() == .defaults)
     }
+
+    @Test func dockIconFollowsOpenWindowWhenMenuBarHelperRuns() {
+        let both = AppVisibility.defaults
+        #expect(both.showsDockIcon(windowOpen: true))
+        #expect(!both.showsDockIcon(windowOpen: false))
+    }
+
+    @Test func dockIconStaysWithoutMenuBarHelper() {
+        let dockOnly = AppVisibility(showInDock: true, showMenuBarItem: false)
+        #expect(dockOnly.showsDockIcon(windowOpen: false))
+        #expect(dockOnly.showsDockIcon(windowOpen: true))
+    }
+
+    @Test func dockIconNeverShowsWhenDisabled() {
+        let menuBarOnly = AppVisibility(showInDock: false, showMenuBarItem: true)
+        #expect(!menuBarOnly.showsDockIcon(windowOpen: true))
+        #expect(!menuBarOnly.showsDockIcon(windowOpen: false))
+    }
 }
