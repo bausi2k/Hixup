@@ -9,11 +9,14 @@ public struct Snapshot: Codable, Equatable, Sendable {
     public let systemCPUPercent: Double?
     /// Speicherdruck des Systems; `nil` in aelteren Snapshots.
     public let memoryPressure: MemoryPressureLevel?
+    /// Leistungsaufnahme des ganzen Macs in Watt; `nil` ohne Telemetrie (z. B. Desktop-Mac) und in alten Snapshots.
+    public let systemPowerWatts: Double?
 
     public init(
         timestamp: Date, memory: MemorySample, processes: [ProcessSample], systemCPUPercent: Double? = nil,
-        memoryPressure: MemoryPressureLevel? = nil
+        memoryPressure: MemoryPressureLevel? = nil, systemPowerWatts: Double? = nil
     ) {
+        self.systemPowerWatts = systemPowerWatts
         self.memoryPressure = memoryPressure
         self.systemCPUPercent = systemCPUPercent
         self.timestamp = timestamp

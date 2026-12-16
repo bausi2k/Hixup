@@ -230,3 +230,7 @@
 "Energie der Apps (geschätzt)" = "App energy (estimated)";
 "Energie der Apps" = "App energy";
 "Summe der vom System geschätzten Energie der erfassten Apps (CPU). Display, Grafik und das restliche System fehlen; der Mac braucht insgesamt deutlich mehr." = "Sum of the system's energy estimate for the captured apps (CPU). Display, graphics and the rest of the system are not included; the Mac uses considerably more in total.";
+"Leistung Mac gesamt" = "Mac power (total)";
+"Apps (geschätzt)" = "Apps (estimated)";
+"Leistung Mac" = "Mac power";
+"Gemessene Leistungsaufnahme des ganzen Macs inklusive Display. Davon die Apps (geschätzt): %@" = "Measured power draw of the whole Mac including the display. Apps (estimated): %@";

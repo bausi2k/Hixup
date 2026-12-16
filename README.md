@@ -105,6 +105,8 @@ Hinweis zur Team-ID: Sie steht im Feld `OU` des Zertifikats, nicht in der Klamme
 
 ## Energie
 
+Hixup zeigt zwei Werte: die **Leistung des ganzen Macs** (gemessen, `SystemPowerCollector` liest `SystemLoad` in Milliwatt aus `PowerTelemetryData` des Treibers AppleSmartBattery; inklusive Display, Grafik und System) und die **Energie der Apps** (Schätzung je Prozess, siehe unten). Desktop-Macs ohne Akku liefern keine Telemetrie; dann zeigt das Dashboard nur die Apps.
+
 Pro Prozess erfasst Hixup die vom System geschaetzte Energie (`proc_pid_rusage`, `ri_energy_nj`) als Leistung in Watt sowie Wakeups pro Sekunde. Das ist eine Schaetzung des Systems, kein Messgeraet. Orientierung auf Apple Silicon: ein voll ausgelasteter Kern liegt bei rund 6 W, vier Threads bei rund 13 W. Daher feuert die Standardregel erst ab 8 W. Prozesse mit hohem Verbrauch und niedriger CPU-Last (z. B. GPU-lastig) werden zusaetzlich zur Top-N nach CPU erfasst.
 
 ## Laufzeit

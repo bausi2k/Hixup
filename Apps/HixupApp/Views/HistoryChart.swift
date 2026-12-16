@@ -15,6 +15,8 @@ struct HistoryChart: View {
     let focusedTime: Date?
     /// Richtung der Schwelle fuer die Kennzahlenleiste; freier Speicher warnt unterhalb, alles andere oberhalb.
     var alertsBelowThreshold = false
+    /// Optionale zweite Linie (gestrichelt), z. B. die Energie der Apps neben der Leistung des ganzen Macs.
+    var secondary: (label: String, points: [(Date, Double)])?
     @State private var hoveredPoint: (Date, Double)?
 
     private var summary: SeriesSummary? {
@@ -26,7 +28,11 @@ struct HistoryChart: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.headline)
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(.headline)
+                Spacer()
+                if let secondary { legend(secondary.label) }
+            }
             if points.isEmpty {
                 Text(L10n.tr("Keine Daten im Zeitraum")).font(.caption).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 120)
@@ -47,8 +53,15 @@ struct HistoryChart: View {
             ForEach(points, id: \.0) { point in
                 AreaMark(x: .value("Zeit", point.0), y: .value(title, point.1))
                     .foregroundStyle(tint.opacity(0.18))
-                LineMark(x: .value("Zeit", point.0), y: .value(title, point.1))
+                LineMark(x: .value("Zeit", point.0), y: .value(title, point.1), series: .value("Reihe", "primary"))
                     .foregroundStyle(tint)
+            }
+            if let secondary {
+                ForEach(secondary.points, id: \.0) { point in
+                    LineMark(x: .value("Zeit", point.0), y: .value(secondary.label, point.1), series: .value("Reihe", "secondary"))
+                        .foregroundStyle(tint.opacity(0.55))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                }
             }
             if let threshold {
                 RuleMark(y: .value("Schwelle", threshold))
@@ -106,7 +119,17 @@ struct HistoryChart: View {
             }
         }
         .chartYAxisLabel(unit)
-        .chartYScale(domain: domain.map { $0 } ?? 0...max(points.map(\.1).max() ?? 1, 1) * 1.1)
+        .chartYScale(domain: domain.map { $0 } ?? 0...max((points + (secondary?.points ?? [])).map(\.1).max() ?? 1, 1) * 1.1)
+    }
+
+    private func legend(_ secondaryLabel: String) -> some View {
+        HStack(spacing: 10) {
+            Label { Text(title) } icon: { Capsule().fill(tint).frame(width: 14, height: 2) }
+            Label { Text(secondaryLabel) } icon: { Capsule().fill(tint.opacity(0.55)).frame(width: 14, height: 1) }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .labelStyle(.titleAndIcon)
     }
 
     private func summaryBar(_ summary: SeriesSummary) -> some View {

@@ -8,6 +8,12 @@
 
 - launchd löst den Login-Dienst per Bundle-ID auf und hat den Agent aus `.build/release` statt aus `/Applications` gestartet; neue Agent-Funktionen kamen so nicht an. `scripts/build-release.sh` meldet seine Build-Kopie nach dem DMG-Bau bei LaunchServices ab
 
+### Leistung des ganzen Macs
+
+- Der Agent misst zusätzlich die Leistungsaufnahme des ganzen Macs inklusive Display (`SystemLoad` aus der Akku-Telemetrie `PowerTelemetryData`, ohne Root, auch am Netzteil; Desktop-Macs ohne Akku liefern keinen Wert)
+- Kachel "Leistung Mac" und Diagramm "Leistung Mac gesamt" mit der geschätzten Energie der Apps als gestrichelter Linie; ohne Telemetrie bleibt die bisherige Anzeige
+- Neue Spalte `sys_power` in der Datenbank; ältere Snapshots haben keinen Wert
+
 ### Dashboard mit Charakter
 
 - Neuer Kopf: Hixup als Hund, der zum Status passt (döst, spitzt die Ohren, schlägt an), dazu vier große Zahlen (freier Speicher, CPU gesamt, Energie, Alarme im Zeitraum); neue Marker lassen eine kurze Welle am Hund erscheinen
