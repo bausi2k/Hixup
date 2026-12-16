@@ -28,6 +28,8 @@ public struct AgentSettings: Codable, Equatable, Sendable {
     public var language: AppLanguage
     /// Alarme bei erhoehtem oder kritischem Speicherdruck des Systems.
     public var memoryPressureAlerts: Bool
+    /// Einwilligung, Absturzberichte an Sentry zu senden. Standard aus: Hixup sendet ohne Zustimmung nichts.
+    public var sendCrashReports: Bool
 
     public init(
         sampleInterval: TimeInterval = 5,
@@ -41,8 +43,10 @@ public struct AgentSettings: Codable, Equatable, Sendable {
         loadMinimumSeconds: TimeInterval = 120,
         systemCPUPercent: Double = 90,
         language: AppLanguage = .system,
-        memoryPressureAlerts: Bool = true
+        memoryPressureAlerts: Bool = true,
+        sendCrashReports: Bool = false
     ) {
+        self.sendCrashReports = sendCrashReports
         self.memoryPressureAlerts = memoryPressureAlerts
         self.language = language
         self.systemCPUPercent = systemCPUPercent
@@ -72,6 +76,7 @@ public struct AgentSettings: Codable, Equatable, Sendable {
         systemCPUPercent = try container.decodeIfPresent(Double.self, forKey: .systemCPUPercent) ?? fallback.systemCPUPercent
         language = try container.decodeIfPresent(AppLanguage.self, forKey: .language) ?? fallback.language
         memoryPressureAlerts = try container.decodeIfPresent(Bool.self, forKey: .memoryPressureAlerts) ?? fallback.memoryPressureAlerts
+        sendCrashReports = try container.decodeIfPresent(Bool.self, forKey: .sendCrashReports) ?? fallback.sendCrashReports
     }
 
     public func clamped() -> AgentSettings {
@@ -87,7 +92,8 @@ public struct AgentSettings: Codable, Equatable, Sendable {
             loadMinimumSeconds: min(max(loadMinimumSeconds, 10), 3_600),
             systemCPUPercent: min(max(systemCPUPercent, 30), 100),
             language: language,
-            memoryPressureAlerts: memoryPressureAlerts
+            memoryPressureAlerts: memoryPressureAlerts,
+            sendCrashReports: sendCrashReports
         )
     }
 

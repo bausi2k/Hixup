@@ -211,3 +211,6 @@
 "Auslöser: %@, Wert %@, Schwelle %@" = "Auslöser: %@, Wert %@, Schwelle %@";
 "Prozess: %@" = "Prozess: %@";
 "Nicht erfasst: Festplatten-Last, GPU, einzelne Fenster; Netzwerk nur beim Marker oder Alarm." = "Nicht erfasst: Festplatten-Last, GPU, einzelne Fenster; Netzwerk nur beim Marker oder Alarm.";
+"Absturzberichte senden" = "Absturzberichte senden";
+"Datenschutz" = "Datenschutz";
+"Hilft, Abstürze und Hänger zu beheben. Gesendet werden Absturzdaten und Systemversion an Sentry (EU), keine Messwerte, Prozessnamen oder persönlichen Daten. Gilt ab dem nächsten Start." = "Hilft, Abstürze und Hänger zu beheben. Gesendet werden Absturzdaten und Systemversion an Sentry (EU), keine Messwerte, Prozessnamen oder persönlichen Daten. Gilt ab dem nächsten Start.";

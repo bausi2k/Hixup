@@ -111,6 +111,13 @@ Pro Prozess erfasst Hixup die vom System geschaetzte Energie (`proc_pid_rusage`,
 
 macOS beendet Apps ohne offenes Fenster sonst still ("Automatic Termination"). App und Agent schalten das ab (`NSSupportsAutomaticTermination = false` in `project.yml`, `AutomaticTerminationGuard.keepAlive()` beim Start), damit Menueleiste und Messung dauerhaft laufen.
 
+## Absturzberichte
+
+Mit Einwilligung ("Absturzberichte senden" in den Einstellungen, Standard aus) melden App und Agent Abstürze und Hänger an Sentry (Projekt `klox-43/hixup`, EU-Region). `sendDefaultPii` ist aus, automatische Breadcrumbs ebenso; Messwerte und Prozessnamen werden nicht gesendet. Die Entscheidung trifft `CrashReportingConfiguration` (Einwilligung plus DSN), den Start `Apps/Shared/CrashReporter.swift`.
+
+- Lokal: `SENTRY_DSN` in `Config/Local.xcconfig` (Vorlage: `Local.xcconfig.example`, `//` als `/$()/` schreiben).
+- Release: GitHub-Variablen `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` und Secret `SENTRY_AUTH_TOKEN` (dSYM-Upload per `sentry-cli`).
+
 ## Bekannte Einschraenkungen
 
 - `kernel_task` (PID 0) ist ueber `libproc` ohne Root nicht lesbar und fehlt in der Prozessliste; seine Last erscheint in der Gesamt-CPU.

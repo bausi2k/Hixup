@@ -16,6 +16,9 @@ settings:
 packages:
   Hixup:
     path: .
+  Sentry:
+    url: https://github.com/getsentry/sentry-cocoa
+    from: "9.37.0"
 targets:
   HixupAgent:
     type: application
@@ -24,10 +27,13 @@ targets:
     dependencies:
       - package: Hixup
         product: HixupCore
+      - package: Sentry
+        product: Sentry
     info:
       path: Apps/HixupAgent/Info.plist
       properties:
         CFBundleDisplayName: Hixup Agent
+        HixupSentryDSN: $(SENTRY_DSN)
         LSUIElement: true
         NSSupportsAutomaticTermination: false
     settings:
@@ -47,10 +53,13 @@ targets:
           subpath: Contents/Library/LoginItems
       - package: Hixup
         product: HixupCore
+      - package: Sentry
+        product: Sentry
     info:
       path: Apps/HixupApp/Info.plist
       properties:
         CFBundleDisplayName: Hixup
+        HixupSentryDSN: $(SENTRY_DSN)
         LSUIElement: false
         NSSupportsAutomaticTermination: false
     settings:

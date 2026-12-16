@@ -13,6 +13,7 @@ struct SettingsView: View {
     @State private var memorySeconds: Double
     @State private var loadSeconds: Double
     @State private var pressureAlerts: Bool
+    @State private var sendCrashReports: Bool
     @State private var message: String?
     @State private var lastLevel: SensitivityLevel
     @State private var showFineTuning = false
@@ -29,6 +30,7 @@ struct SettingsView: View {
         _memorySeconds = State(initialValue: settings.memoryMinimumSeconds)
         _loadSeconds = State(initialValue: settings.loadMinimumSeconds)
         _pressureAlerts = State(initialValue: settings.memoryPressureAlerts)
+        _sendCrashReports = State(initialValue: settings.sendCrashReports)
         _lastLevel = State(initialValue: SensitivityLevel.matching(settings) ?? .borderCollie)
         _watched = State(initialValue: settings.watchedProcessNames.joined(separator: "\n"))
     }
@@ -96,6 +98,13 @@ struct SettingsView: View {
                 Text(L10n.tr("Marker"))
             } footer: {
                 Text(L10n.tr("Setzt in jeder App eine Markierung \"jetzt ruckelt es\" im Verlauf. Läuft über den Hintergrunddienst."))
+            }
+            Section {
+                Toggle(L10n.tr("Absturzberichte senden"), isOn: $sendCrashReports)
+            } header: {
+                Text(L10n.tr("Datenschutz"))
+            } footer: {
+                Text(L10n.tr("Hilft, Abstürze und Hänger zu beheben. Gesendet werden Absturzdaten und Systemversion an Sentry (EU), keine Messwerte, Prozessnamen oder persönlichen Daten. Gilt ab dem nächsten Start."))
             }
             HStack {
                 if let message { Text(message).font(.caption).foregroundStyle(.secondary) }
@@ -195,7 +204,8 @@ struct SettingsView: View {
             watchedProcessNames: AgentSettings.parseWatchedNames(watched), topProcessCount: topCount,
             memoryLowPercent: memoryLow, processCPUPercent: cpuPercent, processEnergyWatts: energyWatts,
             memoryMinimumSeconds: memorySeconds, loadMinimumSeconds: loadSeconds,
-            systemCPUPercent: systemCPU, language: languageModel.language, memoryPressureAlerts: pressureAlerts
+            systemCPUPercent: systemCPU, language: languageModel.language, memoryPressureAlerts: pressureAlerts,
+            sendCrashReports: sendCrashReports
         ).clamped()
         do {
             try settings.save(to: HixupPaths.settingsURL)

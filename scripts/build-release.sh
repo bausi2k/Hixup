@@ -7,6 +7,9 @@
 #   TEAM_ID        Apple Team ID
 #   NOTARY_PROFILE Name eines mit `xcrun notarytool store-credentials` gespeicherten Profils
 # Sind DEVELOPER_ID und TEAM_ID gesetzt, wird signiert; mit NOTARY_PROFILE zusaetzlich notarisiert.
+# Absturzberichte (optional):
+#   SENTRY_DSN         wird in App und Agent eingebaut; ohne bleibt Sentry aus
+#   SENTRY_AUTH_TOKEN  laedt mit SENTRY_ORG und SENTRY_PROJECT die dSYM-Symbole per sentry-cli hoch
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -23,8 +26,15 @@ if [[ -n "${DEVELOPER_ID:-}" && -n "${TEAM_ID:-}" ]]; then
     SIGN_ARGS=(CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=$DEVELOPER_ID" "DEVELOPMENT_TEAM=$TEAM_ID" OTHER_CODE_SIGN_FLAGS=--timestamp)
 fi
 
+BUILD_ARGS=("${SIGN_ARGS[@]}")
+if [[ -n "${SENTRY_DSN:-}" ]]; then BUILD_ARGS+=("SENTRY_DSN=$SENTRY_DSN"); fi
+
 xcodebuild -project Hixup.xcodeproj -scheme HixupApp -configuration Release \
-    -derivedDataPath "$DERIVED" "${SIGN_ARGS[@]}" build
+    -derivedDataPath "$DERIVED" "${BUILD_ARGS[@]}" build
+
+if [[ -n "${SENTRY_AUTH_TOKEN:-}" ]]; then
+    sentry-cli debug-files upload --include-sources "$DERIVED/Build/Products/Release"
+fi
 
 rm -rf "$DIST" && mkdir -p "$DIST/staging"
 cp -R "$APP" "$DIST/staging/"

@@ -11,6 +11,7 @@ final class AgentAppDelegate: NSObject, NSApplicationDelegate {
     private let notePanel = MarkerNotePanel()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        CrashReporter.start()
         let notifier = UserNotificationAlertNotifier()
         notifier.requestAuthorization()
 
