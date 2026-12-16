@@ -1,7 +1,7 @@
 import Foundation
 
 public enum DiagnosisCause: String, Sendable, CaseIterable {
-    case memory, cpu, energy, thermal, network, hixup, none, noData
+    case memory, cpu, energy, thermal, network, vpn, hixup, none, noData
 }
 
 public enum DiagnosisConfidence: Int, Comparable, Sendable {
@@ -38,7 +38,10 @@ public struct MarkerDiagnosis: Sendable {
         self.window = window
     }
 
-    public func findings(marker: Marker, snapshots: [Snapshot], settings: AgentSettings) -> [DiagnosisFinding] {
+    /// - Parameter vpnBaselineMs: uebliche Tunnel-Latenz aus frueheren Markern (`VPNBaseline`).
+    public func findings(
+        marker: Marker, snapshots: [Snapshot], settings: AgentSettings, vpnBaselineMs: Double? = nil
+    ) -> [DiagnosisFinding] {
         let metrics = MarkerMetrics.compute(marker: marker, snapshots: snapshots)
         let offenders = StatusEvaluator(
             rules: [], offenderWindow: 2 * window + 1, staleAfter: .infinity, maxOffenders: 8
@@ -50,6 +53,7 @@ public struct MarkerDiagnosis: Sendable {
             energyFinding(offenders: offenders, settings: settings),
             thermalFinding(marker.detail),
             networkFinding(marker.detail),
+            vpnFinding(marker.detail, baselineMs: vpnBaselineMs),
             hixupFinding(offenders)
         ].compactMap { $0 }
 
@@ -156,6 +160,8 @@ public struct MarkerDiagnosis: Sendable {
         )
     }
 
+    /// Bewertet das lokale Netz (Router von WLAN/Ethernet) und das Internet. Die Strecke durch einen
+    /// VPN-Tunnel zaehlt hier nicht; sie hat einen eigenen Befund.
     private func networkFinding(_ detail: SystemDetail?) -> DiagnosisFinding? {
         guard let network = detail?.network else { return nil }
         var parts: [String] = []
@@ -166,13 +172,32 @@ public struct MarkerDiagnosis: Sendable {
             if internet.packetLossPercent >= 5 { parts.append(t("Paketverlust Internet %@ %%", num(internet.packetLossPercent, 1))); raise(.high) }
             else if let average = internet.averageMs, average >= 150 { parts.append(t("Internet-Latenz %@ ms", num(average))); raise(.medium) }
         }
-        if let gateway = network.gateway {
-            if gateway.packetLossPercent >= 5 { parts.append(t("Paketverlust Router %@ %%", num(gateway.packetLossPercent, 1))); raise(.high) }
-            else if let average = gateway.averageMs, average >= 20 { parts.append(t("Router-Latenz %@ ms", num(average))); raise(.medium) }
+        if let local = network.effectiveLocalGateway {
+            if local.packetLossPercent >= 5 { parts.append(t("Paketverlust lokales Gateway %@ %%", num(local.packetLossPercent, 1))); raise(.high) }
+            else if local.packetLossPercent > 1 { parts.append(t("Paketverlust lokales Gateway %@ %%", num(local.packetLossPercent, 1))); raise(.medium) }
+            else if let average = local.averageMs, average > 20 { parts.append(t("lokales Gateway %@ ms", num(average))); raise(.medium) }
         }
         guard let confidence else { return nil }
         if network.kind == .vpn { parts.append(t("VPN aktiv")) }
+        if network.hotspot == true { parts.append(t("iPhone-Hotspot")) }
         return DiagnosisFinding(cause: .network, confidence: confidence, title: t("Netzwerkprobleme"), evidence: parts.joined(separator: "; "))
+    }
+
+    /// Tunnel-Verlust ab 5 % ist Mittel; doppelte uebliche Laufzeit ist Niedrig. Ohne Vergleichswert
+    /// zaehlt die Laufzeit nicht, weil der Weg zum Firmen-Server immer laenger ist.
+    private func vpnFinding(_ detail: SystemDetail?, baselineMs: Double?) -> DiagnosisFinding? {
+        guard let tunnel = detail?.network.tunnelGateway else { return nil }
+        if tunnel.packetLossPercent >= 5 {
+            return DiagnosisFinding(
+                cause: .vpn, confidence: .medium, title: t("VPN-Strecke"),
+                evidence: t("Paketverlust im Tunnel %@ %%", num(tunnel.packetLossPercent, 1))
+            )
+        }
+        guard let average = tunnel.averageMs, let baselineMs, average >= 2 * baselineMs else { return nil }
+        return DiagnosisFinding(
+            cause: .vpn, confidence: .low, title: t("VPN-Strecke"),
+            evidence: t("Tunnel %@ ms, üblich %@ ms", num(average), num(baselineMs))
+        )
     }
 
     private func hixupFinding(_ offenders: [Offender]) -> DiagnosisFinding? {
