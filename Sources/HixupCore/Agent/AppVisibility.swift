@@ -27,4 +27,11 @@ public struct AppVisibility: Equatable, Sendable {
     public func normalized() -> AppVisibility {
         showInDock || showMenuBarItem ? self : .defaults
     }
+
+    /// Dock-Symbol wie bei Docker Desktop: Laeuft der Menueleisten-Helfer, steht Hixup nur im Dock,
+    /// solange ein Fenster offen ist. Ohne Helfer bleibt das Dock-Symbol, sonst waere die App unerreichbar.
+    public func showsDockIcon(windowOpen: Bool) -> Bool {
+        guard showInDock else { return false }
+        return showMenuBarItem ? windowOpen : true
+    }
 }

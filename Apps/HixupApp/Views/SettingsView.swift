@@ -88,7 +88,7 @@ struct SettingsView: View {
             } header: {
                 Text(L10n.tr("Darstellung"))
             } footer: {
-                Text(L10n.tr("Mindestens eines von beiden bleibt aktiv, damit Hixup erreichbar bleibt."))
+                Text(L10n.tr("Mindestens eines von beiden bleibt aktiv. Mit Menüleisten-Symbol steht Hixup nur im Dock, solange ein Fenster offen ist."))
             }
             Section {
                 LabeledContent("Hotkey", value: "⌃⌥⌘H")

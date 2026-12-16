@@ -8,6 +8,13 @@
 
 - macOS hat die App über "Automatic Termination" still beendet, sobald kein Fenster offen war (kein Absturzbericht). App und Agent schalten das jetzt ab (`NSSupportsAutomaticTermination = false` und `AutomaticTerminationGuard` beim Start)
 
+### Dock-App mit Menüleisten-Helfer
+
+- Hixup verhält sich wie Docker Desktop: Mit Menüleisten-Symbol steht die App nur im Dock, solange ein Fenster offen ist; danach läuft sie als Helfer in der Menüleiste weiter. Ohne Menüleisten-Symbol bleibt das Dock-Symbol immer
+- Fix: Das Schließen des Dashboards hat die ganze App beendet (SwiftUI beendet Apps mit einem einzigen `Window`); jetzt läuft sie weiter
+- Erneutes Öffnen oder Dock-Klick ohne Fenster öffnet das Dashboard
+- Ablage-Menü: "Dashboard öffnen" (⌘0) und "Marker setzen" (⌃⌥⌘H)
+
 ### App-Icon: hörbarer Hix
 
 - An der Spitze der EKG-Kurve strahlen Schallbögen nach rechts ab (der hörbare "Hix"); ab 64 px drei Bögen, bei 32–63 px zwei, darunter keine, damit kleine Größen lesbar bleiben
