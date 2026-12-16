@@ -246,3 +246,6 @@
 "Swap-Zuwachs im Fenster: +%@" = "Swap-Zuwachs im Fenster: +%@";
 "Top Footprint: %@" = "Top Footprint: %@";
 "Freier Speicher bis %@ (nur Info, kein Befund ohne Speicherdruck)" = "Freier Speicher bis %@ (nur Info, kein Befund ohne Speicherdruck)";
+
+/* CPU-Last je App */
+"%@ über %@ %% für mindestens %@ s (bis %@ %%)" = "%@ über %@ %% für mindestens %@ s (bis %@ %%)";

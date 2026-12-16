@@ -12,11 +12,14 @@ public struct RawProcess: Equatable, Sendable {
     public var wakeups: UInt64
     /// Speicher-Footprint; `nil`, wenn das System den Zugriff verweigert.
     public var footprintBytes: UInt64?
+    /// App, zu der der Prozess gehoert (aeusserste `.app` im Pfad).
+    public var appName: String?
 
     public init(
         pid: Int32, name: String, residentBytes: UInt64, cpuTimeNanoseconds: UInt64,
-        energyNanojoules: UInt64 = 0, wakeups: UInt64 = 0, footprintBytes: UInt64? = nil
+        energyNanojoules: UInt64 = 0, wakeups: UInt64 = 0, footprintBytes: UInt64? = nil, appName: String? = nil
     ) {
+        self.appName = appName
         self.footprintBytes = footprintBytes
         self.pid = pid
         self.name = name
@@ -71,7 +74,8 @@ public final class ProcessCollector: @unchecked Sendable {
                 cpuPercent: rates.cpuPercent,
                 energyWatts: rates.energyWatts,
                 wakeupsPerSecond: rates.wakeupsPerSecond,
-                footprintBytes: process.footprintBytes
+                footprintBytes: process.footprintBytes,
+                appName: process.appName
             )
         }
 

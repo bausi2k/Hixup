@@ -46,7 +46,7 @@ public struct MarkerDiagnosis: Sendable {
 
         var findings = [
             memoryFinding(marker.detail, windowPressure: snapshots.compactMap(\.memoryPressure).max { $0.numeric < $1.numeric }, metrics: metrics, snapshots: snapshots),
-            cpuFinding(metrics: metrics, offenders: offenders, settings: settings),
+            cpuFinding(metrics: metrics, offenders: offenders, snapshots: snapshots, settings: settings),
             energyFinding(offenders: offenders, settings: settings),
             thermalFinding(marker.detail),
             networkFinding(marker.detail),
@@ -111,20 +111,28 @@ public struct MarkerDiagnosis: Sendable {
             .map { MemoryConsumer(name: $0.name, bytes: $0.memoryBytes) }
     }
 
-    private func cpuFinding(metrics: MarkerMetrics, offenders: [Offender], settings: AgentSettings) -> DiagnosisFinding? {
+    private func cpuFinding(
+        metrics: MarkerMetrics, offenders: [Offender], snapshots: [Snapshot], settings: AgentSettings
+    ) -> DiagnosisFinding? {
         let system = metrics.cpuTotal.peak
         let top = offenders.filter { !StatusEvaluator.isOwnProcess(name: $0.name) }.max { $0.cpuPercent < $1.cpuPercent }
         let heavyProcess = top.map { $0.cpuPercent >= settings.processCPUPercent } ?? false
+        let busyApp = AppLoadAnalysis.sustained(snapshots).first
 
         let confidence: DiagnosisConfidence
         if let system, system >= settings.systemCPUPercent { confidence = .high }
-        else if heavyProcess || (system ?? 0) >= 75 { confidence = .medium }
+        else if heavyProcess || busyApp != nil || (system ?? 0) >= 75 { confidence = .medium }
         else { return nil }
 
         var parts: [String] = []
         if let system { parts.append(t("Gesamt-CPU bis %@ %%", num(system))) }
-        if let top, top.cpuPercent >= 50 || heavyProcess {
+        if let top, top.cpuPercent >= 50 || heavyProcess, top.name != busyApp?.name {
             parts.append(t("Hauptverbraucher: %@ (Ø CPU %@ %%)", top.name, num(top.cpuPercent)))
+        }
+        if let busyApp {
+            let name = busyApp.processCount > 1 ? "\(busyApp.name) ×\(busyApp.processCount)" : busyApp.name
+            parts.append(t("%@ über %@ %% für mindestens %@ s (bis %@ %%)", name,
+                num(AppLoadAnalysis.thresholdPercent), num(Double(AppLoadAnalysis.minimumSamples * 5)), num(busyApp.peakPercent)))
         }
         return DiagnosisFinding(cause: .cpu, confidence: confidence, title: t("Hohe CPU-Last"), evidence: parts.joined(separator: "; "))
     }

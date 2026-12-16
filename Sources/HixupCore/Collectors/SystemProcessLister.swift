@@ -27,7 +27,8 @@ public struct SystemProcessLister: ProcessListing {
         proc_name(pid, &nameBuffer, UInt32(nameBuffer.count))
         let nameBytes = nameBuffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
         let shortName = String(decoding: nameBytes, as: UTF8.self)
-        let name = ProcessNaming.displayName(path: executablePath(pid: pid), fallback: shortName, pid: pid)
+        let path = executablePath(pid: pid)
+        let name = ProcessNaming.displayName(path: path, fallback: shortName, pid: pid)
 
         let ticks = info.pti_total_user + info.pti_total_system
         let nanoseconds = ticks * UInt64(timebase.numer) / UInt64(timebase.denom)
@@ -40,7 +41,8 @@ public struct SystemProcessLister: ProcessListing {
             cpuTimeNanoseconds: nanoseconds,
             energyNanojoules: usage?.ri_energy_nj ?? 0,
             wakeups: usage.map { $0.ri_pkg_idle_wkups + $0.ri_interrupt_wkups } ?? 0,
-            footprintBytes: usage?.ri_phys_footprint
+            footprintBytes: usage?.ri_phys_footprint,
+            appName: ProcessNaming.appName(path: path)
         )
     }
 

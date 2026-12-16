@@ -176,6 +176,8 @@ Zusätzlich liest Hixup am Marker die fünf Prozesse mit dem größten Speicher-
 
 **Befund Speicherknappheit:** Druck *kritisch* → Hoch; *Warnung* → Mittel, mit anhaltenden Pageins Hoch; *normal* nur bei anhaltenden Pageins (über 1.000/s in zwei aufeinanderfolgenden Messpunkten, also ca. 10 s) **und** mindestens 64 MB Swap-Zuwachs im Fenster → Mittel. Wenig freier Speicher allein ist kein Befund mehr (macOS nutzt freien Speicher als Cache), steht aber als Info-Zeile im Block *Speicher* des Berichts. Der größte Verbraucher wird genannt; bei einer VM folgt der Hinweis auf ihre RAM-Einstellung.
 
+**Befund CPU je App:** Prozesse werden über die äußerste `.app` im Pfad ihrer App zugeordnet (`ProcessSample.appName`). Liegt eine App mit allen Helfern in drei aufeinanderfolgenden Messpunkten (ca. 15 s) über 80 %, meldet die Marker-Diagnose *Hohe CPU-Last* (Mittel) mit App, Prozesszahl und Spitze (`AppLoadAnalysis`). Das wirkt nur in der Diagnose; die Alarm-Regel bleibt bei 200 % / 120 s. Rangliste und Dashboard gruppieren weiterhin nach Prozessname.
+
 ## Marker-Export für KI
 
 Im Dashboard erzeugt "Für KI exportieren" (Bereich Ereignisse) einen Markdown-Bericht mit den Messwerten rund um die Marker (±5 Minuten), der Tiefenmessung, Systeminfos und einem Analyseauftrag. Der Bericht landet in der Zwischenablage oder in einer Datei und lässt sich direkt in eine KI einfügen. Er enthält nur Prozessnamen und Messwerte. Ein einzelner Marker lässt sich per Rechtsklick exportieren.
