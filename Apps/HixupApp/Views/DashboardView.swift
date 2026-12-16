@@ -54,7 +54,7 @@ struct DashboardView: View {
             }
             GridRow {
                 HistoryChart(
-                    title: L10n.tr("Energie"), unit: "W",
+                    title: L10n.tr("Energie der Apps (geschätzt)"), unit: "W",
                     points: history.points.map { ($0.timestamp, $0.energyWatts) },
                     tint: .orange, alerts: history.alerts, markers: history.markers,
                     focusedTime: model.focusedTime
@@ -106,7 +106,7 @@ struct DashboardView: View {
                     }
                     .width(70)
                 }
-                .frame(minHeight: CGFloat(offenders.count) * 28 + 36, maxHeight: .infinity)
+                .frame(height: CGFloat(offenders.count) * 28 + 36)
             }
         }
         .padding(12)

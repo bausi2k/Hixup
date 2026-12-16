@@ -90,9 +90,10 @@ struct DashboardHero: View {
                 symbol: "cpu", isBeyond: latest?.systemCPUPercent.map { $0 > settings.systemCPUPercent } ?? false
             )
             FigureTile(
-                title: L10n.tr("Energie"), value: latest.map { StatusPresentation.energyText($0.energyWatts) },
+                title: L10n.tr("Energie der Apps"), value: latest.map { StatusPresentation.energyText($0.energyWatts) },
                 symbol: "bolt", isBeyond: false
             )
+            .help(L10n.tr("Summe der vom System geschätzten Energie der erfassten Apps (CPU). Display, Grafik und das restliche System fehlen; der Mac braucht insgesamt deutlich mehr."))
             FigureTile(
                 title: L10n.tr("Alarme im Zeitraum"), value: "\(history.alerts.count)",
                 symbol: "bell", isBeyond: !history.alerts.isEmpty

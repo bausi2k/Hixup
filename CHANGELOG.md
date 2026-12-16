@@ -11,6 +11,8 @@
 - Diagramme und App-Tabelle füllen ihre Zeile gleich hoch, ohne Lücken
 - Ereignisse mit Vorschau rechts (mögliche Ursachen); Doppelklick oder "Details…" öffnet das Detailfenster
 - Einstellung "Ton beim Setzen" für Marker (Standard an wie bisher)
+- "Energie" heißt jetzt "Energie der Apps (geschätzt)": Der Wert ist die Summe der erfassten Apps (CPU-Schätzung des Systems) und nicht die Leistung des ganzen Macs
+- Die Schwellen-Beschriftung beim freien Speicher liegt unter der Linie, und unter der App-Tabelle bleibt kein leerer Streifen mehr
 
 ### Absturzberichte (Sentry, Opt-in)
 

@@ -54,7 +54,8 @@ struct HistoryChart: View {
                 RuleMark(y: .value("Schwelle", threshold))
                     .foregroundStyle(.red.opacity(0.6))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                    .annotation(position: .top, alignment: .leading, spacing: 2) {
+                    // Beim freien Speicher liegt die Kurve meist ueber der Schwelle; die Beschriftung gehoert darunter.
+                    .annotation(position: alertsBelowThreshold ? .bottom : .top, alignment: .leading, spacing: 2) {
                         Text(L10n.tr("Schwelle %@", "\(Int(threshold)) \(unit)"))
                             .font(.caption2).foregroundStyle(.red.opacity(0.8))
                     }
