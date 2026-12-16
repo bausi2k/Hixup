@@ -8,6 +8,16 @@
 
 - launchd löst den Login-Dienst per Bundle-ID auf und hat den Agent aus `.build/release` statt aus `/Applications` gestartet; neue Agent-Funktionen kamen so nicht an. `scripts/build-release.sh` meldet seine Build-Kopie nach dem DMG-Bau bei LaunchServices ab
 
+### Dashboard mit Charakter
+
+- Neuer Kopf: Hixup als Hund, der zum Status passt (döst, spitzt die Ohren, schlägt an), dazu vier große Zahlen (freier Speicher, CPU gesamt, Energie, Alarme im Zeitraum); neue Marker lassen eine kurze Welle am Hund erscheinen
+- Unter jedem Diagramm eine Kennzahlenleiste: Min, Ø, Max und wie lange der Wert jenseits der Schwelle lag (`SeriesSummary`)
+- Diagramme und App-Tabelle füllen ihre Zeile gleich hoch, ohne Lücken
+- Ereignisse mit Vorschau rechts (mögliche Ursachen); Doppelklick oder "Details…" öffnet das Detailfenster
+- Einstellung "Ton beim Setzen" für Marker (Standard an wie bisher)
+- "Energie" heißt jetzt "Energie der Apps (geschätzt)": Der Wert ist die Summe der erfassten Apps (CPU-Schätzung des Systems) und nicht die Leistung des ganzen Macs
+- Die Schwellen-Beschriftung beim freien Speicher liegt unter der Linie, und unter der App-Tabelle bleibt kein leerer Streifen mehr
+
 ### Absturzberichte (Sentry, Opt-in)
 
 - Neue Einstellung "Absturzberichte senden" (Abschnitt Datenschutz, Standard aus): App und Agent melden Abstürze und Hänger an Sentry (EU-Region), ohne Messwerte, Prozessnamen oder persönliche Daten; gilt ab dem nächsten Start

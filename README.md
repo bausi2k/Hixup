@@ -130,7 +130,7 @@ Das Symbol in der Menueleiste zeigt den Zustand (Puls normal, Dreieck bei Warnun
 
 ## Dashboard
 
-"Dashboard öffnen" im Popover zeigt Verlaufsdiagramme (freier Speicher, CPU gesamt, Energie) im 2x2-Raster mit beschrifteten Schwellenlinien und Tooltip, die Tabelle der ressourcenhungrigsten Apps und die Ereignisse (nach Tag gruppiert, filterbar) fuer 1 Std., 24 Std. oder 14 Tage. Ein Klick auf einen Marker oder Alarm oeffnet das Detailfenster. `HistoryService` duennt lange Zeitraeume SQL-seitig auf ca. 400 Punkte aus. Das Diagramm behaelt je Zeitabschnitt den am hoechsten belasteten Snapshot (kurze Spitzen bleiben sichtbar); die Rangliste der ressourcenhungrigsten Apps nutzt gleichmaessig verteilte Stichproben, damit sie nicht nach oben verzerrt wird.
+"Dashboard öffnen" im Popover zeigt oben Hixup als Hund im aktuellen Zustand und vier große Zahlen (freier Speicher, CPU gesamt, Energie, Alarme im Zeitraum). Darunter folgen Verlaufsdiagramme mit Kennzahlenleiste (Min, Ø, Max, Zeit jenseits der Schwelle; `SeriesSummary`), dann (freier Speicher, CPU gesamt, Energie) im 2x2-Raster mit beschrifteten Schwellenlinien und Tooltip, die Tabelle der ressourcenhungrigsten Apps und die Ereignisse (nach Tag gruppiert, filterbar) mit Vorschau der moeglichen Ursachen fuer 1 Std., 24 Std. oder 14 Tage. Ein Klick waehlt ein Ereignis fuer die Vorschau, ein Doppelklick oder "Details…" oeffnet das Detailfenster. `HistoryService` duennt lange Zeitraeume SQL-seitig auf ca. 400 Punkte aus. Das Diagramm behaelt je Zeitabschnitt den am hoechsten belasteten Snapshot (kurze Spitzen bleiben sichtbar); die Rangliste der ressourcenhungrigsten Apps nutzt gleichmaessig verteilte Stichproben, damit sie nicht nach oben verzerrt wird.
 
 ## Einstellungen und Marker
 

@@ -1,0 +1,130 @@
+import HixupCore
+import SwiftUI
+
+/// Kopf des Dashboards: Hixup als Hund im aktuellen Zustand, Stimmung, Zeitraum und die vier wichtigsten Zahlen.
+struct DashboardHero: View {
+    let status: StatusModel
+    let history: History?
+    @Binding var range: HistoryRange
+    let settings: AgentSettings
+
+    @State private var waveVisible = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 14) {
+                mascot
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(status.status.map(StatusPresentation.headline(for:)) ?? L10n.tr("Keine aktuellen Daten"))
+                        .font(.title.weight(.semibold))
+                    Text(subtitle).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Picker(L10n.tr("Zeitraum"), selection: $range) {
+                    ForEach(HistoryRange.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 240)
+            }
+            .accessibilityElement(children: .combine)
+            if let history { figures(history) }
+        }
+        .onChange(of: history?.markers.count ?? 0) { old, new in
+            guard new > old else { return }
+            waveVisible = true
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                waveVisible = false
+            }
+        }
+    }
+
+    private var subtitle: String {
+        let mood = StatusPresentation.mood(for: status.level)
+        guard let name = status.status.flatMap(StatusPresentation.hungriestApp(in:)) else { return mood }
+        return "\(mood) " + L10n.tr("Am hungrigsten: %@", name)
+    }
+
+    // MARK: - Hund
+
+    private var mascot: some View {
+        ZStack(alignment: .topTrailing) {
+            dog
+                .font(.system(size: 40))
+                .foregroundStyle(status.level.color)
+                .frame(width: 64, height: 56)
+            Image(systemName: "dot.radiowaves.right")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(.blue)
+                .symbolEffect(.variableColor.iterative, isActive: waveVisible)
+                .opacity(waveVisible ? 1 : 0)
+                .offset(x: 14, y: -6)
+                .animation(.easeOut(duration: 0.3), value: waveVisible)
+                .accessibilityLabel(L10n.tr("Marker gesetzt"))
+        }
+        .help(StatusPresentation.mood(for: status.level))
+    }
+
+    /// Doesen, Ohren spitzen, anschlagen: die Animation folgt dem Gesamtstatus.
+    @ViewBuilder
+    private var dog: some View {
+        switch status.level {
+        case .ok: Image(systemName: "dog.fill").symbolEffect(.breathe.pulse, options: .repeating)
+        case .warning: Image(systemName: "dog.fill").symbolEffect(.wiggle, options: .repeat(.periodic(delay: 2)))
+        case .critical: Image(systemName: "dog.fill").symbolEffect(.bounce, options: .repeat(.periodic(delay: 0.6)))
+        case .unknown: Image(systemName: "dog")
+        }
+    }
+
+    // MARK: - Zahlen
+
+    private func figures(_ history: History) -> some View {
+        let latest = history.points.last
+        return HStack(spacing: 12) {
+            FigureTile(
+                title: L10n.tr("Freier Speicher"), value: latest.map { percent($0.availableMemoryPercent) },
+                symbol: "memorychip", isBeyond: latest.map { $0.availableMemoryPercent < settings.memoryLowPercent } ?? false
+            )
+            FigureTile(
+                title: L10n.tr("CPU gesamt"), value: latest.flatMap(\.systemCPUPercent).map(percent),
+                symbol: "cpu", isBeyond: latest?.systemCPUPercent.map { $0 > settings.systemCPUPercent } ?? false
+            )
+            FigureTile(
+                title: L10n.tr("Energie der Apps"), value: latest.map { StatusPresentation.energyText($0.energyWatts) },
+                symbol: "bolt", isBeyond: false
+            )
+            .help(L10n.tr("Summe der vom System geschätzten Energie der erfassten Apps (CPU). Display, Grafik und das restliche System fehlen; der Mac braucht insgesamt deutlich mehr."))
+            FigureTile(
+                title: L10n.tr("Alarme im Zeitraum"), value: "\(history.alerts.count)",
+                symbol: "bell", isBeyond: !history.alerts.isEmpty
+            )
+        }
+    }
+
+    private func percent(_ value: Double) -> String {
+        "\(value.formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))) %"
+    }
+}
+
+/// Eine grosse Zahl mit Beschriftung; orange, wenn der Wert jenseits der Schwelle liegt.
+private struct FigureTile: View {
+    let title: String
+    let value: String?
+    let symbol: String
+    let isBeyond: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(title, systemImage: symbol).font(.caption).foregroundStyle(.secondary)
+            Text(value ?? "–")
+                .font(.system(size: 26, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(isBeyond ? Color.orange : Color.primary)
+                .contentTransition(.numericText())
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .combine)
+    }
+}

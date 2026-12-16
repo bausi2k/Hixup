@@ -14,6 +14,7 @@ struct SettingsView: View {
     @State private var loadSeconds: Double
     @State private var pressureAlerts: Bool
     @State private var sendCrashReports: Bool
+    @State private var markerSound: Bool
     @State private var message: String?
     @State private var lastLevel: SensitivityLevel
     @State private var showFineTuning = false
@@ -31,6 +32,7 @@ struct SettingsView: View {
         _loadSeconds = State(initialValue: settings.loadMinimumSeconds)
         _pressureAlerts = State(initialValue: settings.memoryPressureAlerts)
         _sendCrashReports = State(initialValue: settings.sendCrashReports)
+        _markerSound = State(initialValue: settings.markerSound)
         _lastLevel = State(initialValue: SensitivityLevel.matching(settings) ?? .borderCollie)
         _watched = State(initialValue: settings.watchedProcessNames.joined(separator: "\n"))
     }
@@ -94,6 +96,7 @@ struct SettingsView: View {
             }
             Section {
                 LabeledContent("Hotkey", value: "⌃⌥⌘H")
+                Toggle(L10n.tr("Ton beim Setzen"), isOn: $markerSound)
             } header: {
                 Text(L10n.tr("Marker"))
             } footer: {
@@ -205,7 +208,7 @@ struct SettingsView: View {
             memoryLowPercent: memoryLow, processCPUPercent: cpuPercent, processEnergyWatts: energyWatts,
             memoryMinimumSeconds: memorySeconds, loadMinimumSeconds: loadSeconds,
             systemCPUPercent: systemCPU, language: languageModel.language, memoryPressureAlerts: pressureAlerts,
-            sendCrashReports: sendCrashReports
+            sendCrashReports: sendCrashReports, markerSound: markerSound
         ).clamped()
         do {
             try settings.save(to: HixupPaths.settingsURL)

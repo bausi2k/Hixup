@@ -50,7 +50,7 @@ final class AgentAppDelegate: NSObject, NSApplicationDelegate {
             do {
                 let marker = try recorder.mark()
                 Task { await recorder.attachDetail(to: marker) }
-                NSSound(named: "Pop")?.play()
+                if AgentSettings.load(from: HixupPaths.settingsURL).markerSound { NSSound(named: "Pop")?.play() }
                 Task { @MainActor in
                     self.notePanel.show { text in
                         do { try recorder.updateNote(text, for: marker) } catch {
