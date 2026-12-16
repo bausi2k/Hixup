@@ -56,13 +56,20 @@ public struct ProcessSample: Codable, Equatable, Sendable {
     /// Speicher-Footprint inkl. komprimierter Seiten; `nil` ohne Zugriff (fremde Prozesse) und in alten Snapshots.
     public let footprintBytes: UInt64?
 
+    /// App, zu der der Prozess gehoert (aeusserste `.app` im Pfad); `nil` ausserhalb eines Bundles und in alten Snapshots.
+    public let appName: String?
+
+    /// Schluessel zum Zusammenfassen von Helfern: App-Name, sonst Prozessname.
+    public var appKey: String { appName ?? name }
+
     /// Footprint, ersatzweise der residente Speicher.
     public var memoryBytes: UInt64 { footprintBytes ?? residentBytes }
 
     public init(
         pid: Int32, name: String, residentBytes: UInt64, cpuPercent: Double,
-        energyWatts: Double = 0, wakeupsPerSecond: Double = 0, footprintBytes: UInt64? = nil
+        energyWatts: Double = 0, wakeupsPerSecond: Double = 0, footprintBytes: UInt64? = nil, appName: String? = nil
     ) {
+        self.appName = appName
         self.footprintBytes = footprintBytes
         self.pid = pid
         self.name = name
@@ -82,5 +89,6 @@ public struct ProcessSample: Codable, Equatable, Sendable {
         energyWatts = try container.decodeIfPresent(Double.self, forKey: .energyWatts) ?? 0
         wakeupsPerSecond = try container.decodeIfPresent(Double.self, forKey: .wakeupsPerSecond) ?? 0
         footprintBytes = try container.decodeIfPresent(UInt64.self, forKey: .footprintBytes)
+        appName = try container.decodeIfPresent(String.self, forKey: .appName)
     }
 }

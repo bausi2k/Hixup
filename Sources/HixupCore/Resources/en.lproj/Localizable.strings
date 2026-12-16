@@ -246,3 +246,6 @@
 "Swap-Zuwachs im Fenster: +%@" = "Swap growth in the window: +%@";
 "Top Footprint: %@" = "Top footprint: %@";
 "Freier Speicher bis %@ (nur Info, kein Befund ohne Speicherdruck)" = "Free memory down to %@ (info only, no finding without memory pressure)";
+
+/* CPU-Last je App */
+"%@ über %@ %% für mindestens %@ s (bis %@ %%)" = "%@ above %@ %% for at least %@ s (up to %@ %%)";

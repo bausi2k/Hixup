@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Ursachenanalyse P1: CPU-Last je App
+
+- Prozesse merken sich ihre App (äußerste `.app` im Pfad), damit Helfer wie "Google Chrome Helper (Renderer)" zur App zählen
+- Marker-Diagnose: Eine App, die zusammen mit ihren Helfern mindestens 15 s über 80 % CPU liegt, ist ein Befund *Hohe CPU-Last* (Mittel), z. B. LaunchBar mit 84 %. Die Alarm-Regel bleibt unverändert bei 200 % / 120 s, es gibt keine zusätzlichen Mitteilungen
+
 ### Ursachenanalyse P1: Speicher und Auslagerung
 
 - Neue Messwerte im 5-s-Takt: Pageins und Pageouts pro Sekunde, belegter Swap und der Speicher-Footprint je Prozess; die Top 5 nach Speicher sind immer in der Auswahl (z. B. eine VM ohne CPU-Last)
