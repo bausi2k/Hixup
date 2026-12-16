@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Immer erfassen: Liste mit +/−
+
+- Die Prozesse unter *Immer erfassen* stehen in einer Liste mit +/− statt in einem Freitextfeld
+- **+** wählt aus den laufenden Prozessen (dieselben Namen, die Hixup misst; mit Suche und App-Symbol) oder nimmt einen anderen Namen an; **−** oder die Entf-Taste entfernen die Auswahl. Leere Namen und Duplikate werden ignoriert
+
 ### Ursachenanalyse P1: Netzwerk und Funk
 
 - Tiefenmessung am Marker: physische Schnittstelle unter einem VPN mit eigenem Ping zum lokalen Gateway, Erkennung eines iPhone-Hotspots (Netz 172.20.10.0/28, gespeichert wird nur ja/nein) und WLAN-Funkwerte (Band, Kanal, RSSI, Rauschen, Senderate) ohne SSID/BSSID und ohne Ortungsfreigabe

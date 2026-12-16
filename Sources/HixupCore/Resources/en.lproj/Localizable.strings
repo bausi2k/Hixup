@@ -71,7 +71,6 @@
 "Standardwerte (Border Collie)" = "Defaults (Border Collie)";
 "Immer erfassen" = "Always capture";
 "Beobachtete Prozesse" = "Watched processes";
-"Prozessnamen, getrennt durch Komma oder Zeilenumbruch, z. B. Citrix Viewer." = "Process names, separated by comma or line break, e.g. Citrix Viewer.";
 "Hotkey" = "Hotkey";
 "Setzt in jeder App eine Markierung \"jetzt ruckelt es\" im Verlauf. Läuft über den Hintergrunddienst." = "Sets a \"it's stuttering now\" marker in the history from any app. Runs via the background service.";
 "Sichern" = "Save";
@@ -249,6 +248,17 @@
 
 /* CPU-Last je App */
 "%@ über %@ %% für mindestens %@ s (bis %@ %%)" = "%@ above %@ %% for at least %@ s (up to %@ %%)";
+
+/* Liste: immer erfassen */
+"Keine Prozesse" = "No processes";
+"Prozess hinzufügen" = "Add process";
+"Ausgewählte entfernen" = "Remove selected";
+"Laufende Prozesse" = "Running processes";
+"Suchen" = "Search";
+"Hinzufügen" = "Add";
+"Anderer Name" = "Other name";
+"Doppelklick übernimmt. Andere Namen für Prozesse, die gerade nicht laufen." = "Double-click adds. Use other name for processes that are not running.";
+"Diese Prozesse erfasst Hixup bei jeder Messung, auch ohne Last, z. B. Citrix Viewer." = "Hixup captures these processes in every sample, even without load, e.g. Citrix Viewer.";
 
 /* Netzwerk: lokales Gateway, VPN, Funk */
 "Paketverlust lokales Gateway %@ %%" = "packet loss at the local gateway %@ %%";
