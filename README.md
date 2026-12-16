@@ -138,6 +138,8 @@ Das Einstellungsfenster schreibt `~/Library/Application Support/Hixup/settings.j
 
 ## Release
 
+Hinweis: Der Agent wird von launchd per Bundle-ID gefunden. Jede registrierte Kopie von `Hixup.app` (z. B. Build-Ordner) kann statt `/Applications/Hixup.app` gestartet werden. `build-release.sh` meldet seine Kopie daher ab. Startet der Agent trotzdem aus einem Build-Ordner (pruefen mit `lsof -p $(pgrep -f casa.gruber.hixup.agent) | grep MacOS`), die Kopie mit `lsregister -u <Pfad>` abmelden und den Hintergrunddienst im Popover aus- und wieder einschalten.
+
 `scripts/build-release.sh` baut die App und packt `dist/Hixup-<Version>.dmg`. Ohne Zertifikat ist das DMG unsigniert und nur zum Testen gedacht; die Registrierung des Hintergrunddienstes funktioniert so nicht zuverlaessig. Fuer die oeffentliche Verteilung noetig: Developer-ID-Zertifikat, `TEAM_ID`, `DEVELOPER_ID` und ein `notarytool`-Profil (`NOTARY_PROFILE`). Pushes von `v*`-Tags loesen den Release-Workflow aus; Dependabot haelt Actions und Swift-Pakete aktuell.
 
 ## Schwellen anpassen

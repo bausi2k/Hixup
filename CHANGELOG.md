@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fix: Agent startete aus alter Build-Kopie
+
+- launchd löst den Login-Dienst per Bundle-ID auf und hat den Agent aus `.build/release` statt aus `/Applications` gestartet; neue Agent-Funktionen kamen so nicht an. `scripts/build-release.sh` meldet seine Build-Kopie nach dem DMG-Bau bei LaunchServices ab
+
 ### Absturzberichte (Sentry, Opt-in)
 
 - Neue Einstellung "Absturzberichte senden" (Abschnitt Datenschutz, Standard aus): App und Agent melden Abstürze und Hänger an Sentry (EU-Region), ohne Messwerte, Prozessnamen oder persönliche Daten; gilt ab dem nächsten Start

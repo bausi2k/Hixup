@@ -42,6 +42,14 @@ ln -s /Applications "$DIST/staging/Applications"
 hdiutil create -volname "Hixup" -srcfolder "$DIST/staging" -ov -format UDZO "$DMG" >/dev/null
 rm -rf "$DIST/staging"
 
+# Die Build-Kopie nicht bei LaunchServices registriert lassen: Der Login-Dienst des Agents wird per
+# Bundle-ID aufgeloest, und launchd koennte sonst diese Kopie statt /Applications/Hixup.app starten.
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+if [[ -x "$LSREGISTER" ]]; then
+    "$LSREGISTER" -u "$APP/Contents/Library/LoginItems/HixupAgent.app" || true
+    "$LSREGISTER" -u "$APP" || true
+fi
+
 if [[ -n "${DEVELOPER_ID:-}" && -n "${NOTARY_PROFILE:-}" ]]; then
     xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
     xcrun stapler staple "$DMG"
