@@ -20,6 +20,21 @@ let waveform: [(x: Double, y: Double)] = [
     (0.54, 0.80), (0.62, 0.22), (0.67, 0.50), (0.87, 0.50)
 ]
 
+/// Spitze der Kurve: Von hier strahlt der hoerbare "Hix" als Schallboegen nach rechts ab.
+let peak = waveform[5]
+let soundArcDirection = Double.pi / 8
+let soundArcSpread = Double.pi / 4.5
+let soundArcRadii = [0.085, 0.13, 0.175]
+
+/// Kleine Groessen bekommen weniger Boegen, damit das Icon lesbar bleibt.
+func soundArcCount(pixels: Int) -> Int {
+    switch pixels {
+    case ..<32: return 0
+    case ..<64: return 2
+    default: return soundArcRadii.count
+    }
+}
+
 func render(pixels: Int) -> CGImage {
     let size = Double(pixels)
     let space = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -76,6 +91,19 @@ func render(pixels: Int) -> CGImage {
     context.setLineJoin(.round)
     context.addLines(between: points)
     context.strokePath()
+
+    // Schallboegen an der Spitze
+    let center = CGPoint(x: bodyRect.minX + peak.x * body, y: bodyRect.minY + peak.y * body)
+    context.setLineWidth(body * 0.032)
+    for (index, radius) in soundArcRadii.prefix(soundArcCount(pixels: pixels)).enumerated() {
+        context.setStrokeColor(CGColor(gray: 1, alpha: 0.9 - Double(index) * 0.2))
+        context.addArc(
+            center: center, radius: radius * body,
+            startAngle: soundArcDirection - soundArcSpread, endAngle: soundArcDirection + soundArcSpread,
+            clockwise: false
+        )
+        context.strokePath()
+    }
     context.restoreGState()
 
     return context.makeImage()!
