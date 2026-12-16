@@ -107,6 +107,10 @@ Hinweis zur Team-ID: Sie steht im Feld `OU` des Zertifikats, nicht in der Klamme
 
 Pro Prozess erfasst Hixup die vom System geschaetzte Energie (`proc_pid_rusage`, `ri_energy_nj`) als Leistung in Watt sowie Wakeups pro Sekunde. Das ist eine Schaetzung des Systems, kein Messgeraet. Orientierung auf Apple Silicon: ein voll ausgelasteter Kern liegt bei rund 6 W, vier Threads bei rund 13 W. Daher feuert die Standardregel erst ab 8 W. Prozesse mit hohem Verbrauch und niedriger CPU-Last (z. B. GPU-lastig) werden zusaetzlich zur Top-N nach CPU erfasst.
 
+## Laufzeit
+
+macOS beendet Apps ohne offenes Fenster sonst still ("Automatic Termination"). App und Agent schalten das ab (`NSSupportsAutomaticTermination = false` in `project.yml`, `AutomaticTerminationGuard.keepAlive()` beim Start), damit Menueleiste und Messung dauerhaft laufen.
+
 ## Bekannte Einschraenkungen
 
 - `kernel_task` (PID 0) ist ueber `libproc` ohne Root nicht lesbar und fehlt in der Prozessliste; seine Last erscheint in der Gesamt-CPU.

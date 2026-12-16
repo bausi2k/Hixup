@@ -9,6 +9,10 @@ struct HixupApp: App {
     @State private var language = LanguageModel()
     @State private var visibility = VisibilityModel()
 
+    init() {
+        AutomaticTerminationGuard.keepAlive()
+    }
+
     var body: some Scene {
         MenuBarExtra(isInserted: Binding(get: { visibility.value.showMenuBarItem }, set: { visibility.setMenuBar($0) })) {
             StatusPopover(model: model, service: service).environment(language)

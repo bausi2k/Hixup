@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fix: Hixup verschwindet ohne Absturz
+
+- macOS hat die App über "Automatic Termination" still beendet, sobald kein Fenster offen war (kein Absturzbericht). App und Agent schalten das jetzt ab (`NSSupportsAutomaticTermination = false` und `AutomaticTerminationGuard` beim Start)
+
 ### App-Icon: hörbarer Hix
 
 - An der Spitze der EKG-Kurve strahlen Schallbögen nach rechts ab (der hörbare "Hix"); ab 64 px drei Bögen, bei 32–63 px zwei, darunter keine, damit kleine Größen lesbar bleiben
