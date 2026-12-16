@@ -214,3 +214,16 @@
 "Absturzberichte senden" = "Send crash reports";
 "Datenschutz" = "Privacy";
 "Hilft, Abstürze und Hänger zu beheben. Gesendet werden Absturzdaten und Systemversion an Sentry (EU), keine Messwerte, Prozessnamen oder persönlichen Daten. Gilt ab dem nächsten Start." = "Helps fix crashes and hangs. Sends crash data and system version to Sentry (EU), no measurements, process names or personal data. Takes effect at next launch.";
+"Alarme im Zeitraum" = "Alerts in range";
+"Marker gesetzt" = "Marker set";
+"Min" = "Min";
+"Ø" = "Avg";
+"Max" = "Max";
+"%@ jenseits der Schwelle" = "%@ beyond threshold";
+"Nie jenseits der Schwelle" = "Never beyond threshold";
+"Nichts ausgewählt" = "Nothing selected";
+"Wähle links einen Alarm oder Marker. Hixup schnüffelt dann daran." = "Pick an alert or marker on the left. Hixup will sniff at it.";
+"Details…" = "Details…";
+"Keine auffälligen Werte rund um diesen Zeitpunkt." = "Nothing unusual around this time.";
+"Nichts zu melden, Hixup döst." = "Nothing to report, Hixup is dozing.";
+"Ton beim Setzen" = "Play sound";

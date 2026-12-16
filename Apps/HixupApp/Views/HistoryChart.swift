@@ -13,7 +13,16 @@ struct HistoryChart: View {
     var threshold: Double?
     var domain: ClosedRange<Double>?
     let focusedTime: Date?
+    /// Richtung der Schwelle fuer die Kennzahlenleiste; freier Speicher warnt unterhalb, alles andere oberhalb.
+    var alertsBelowThreshold = false
     @State private var hoveredPoint: (Date, Double)?
+
+    private var summary: SeriesSummary? {
+        SeriesSummary(
+            points: points,
+            threshold: threshold.map { alertsBelowThreshold ? .below($0) : .above($0) }
+        )
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -22,10 +31,12 @@ struct HistoryChart: View {
                 Text(L10n.tr("Keine Daten im Zeitraum")).font(.caption).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 120)
             } else {
-                chart.frame(height: 140)
+                chart.frame(minHeight: 140, maxHeight: .infinity)
+                if let summary { summaryBar(summary) }
             }
         }
         .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
@@ -95,6 +106,33 @@ struct HistoryChart: View {
         }
         .chartYAxisLabel(unit)
         .chartYScale(domain: domain.map { $0 } ?? 0...max(points.map(\.1).max() ?? 1, 1) * 1.1)
+    }
+
+    private func summaryBar(_ summary: SeriesSummary) -> some View {
+        HStack(spacing: 16) {
+            figure(L10n.tr("Min"), summary.minimum)
+            figure(L10n.tr("Ø"), summary.mean)
+            figure(L10n.tr("Max"), summary.maximum)
+            if let seconds = summary.secondsBeyondThreshold {
+                Spacer()
+                Label(
+                    seconds > 0 ? L10n.tr("%@ jenseits der Schwelle", StatusPresentation.durationText(seconds))
+                        : L10n.tr("Nie jenseits der Schwelle"),
+                    systemImage: seconds > 0 ? "exclamationmark.triangle" : "checkmark.circle"
+                )
+                .foregroundStyle(seconds > 0 ? Color.orange : Color.secondary)
+            }
+        }
+        .font(.caption)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func figure(_ label: String, _ value: Double) -> some View {
+        HStack(spacing: 3) {
+            Text(label).foregroundStyle(.secondary)
+            Text("\(value.formatted(.number.precision(.fractionLength(unit == "W" ? 1 : 0)).locale(L10n.locale))) \(unit)")
+                .monospacedDigit()
+        }
     }
 
     private func nearestPoint(to date: Date) -> (Date, Double)? {

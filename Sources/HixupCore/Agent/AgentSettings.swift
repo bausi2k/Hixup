@@ -30,6 +30,8 @@ public struct AgentSettings: Codable, Equatable, Sendable {
     public var memoryPressureAlerts: Bool
     /// Einwilligung, Absturzberichte an Sentry zu senden. Standard aus: Hixup sendet ohne Zustimmung nichts.
     public var sendCrashReports: Bool
+    /// Kurzer Ton, wenn ein Marker gesetzt wird (wie bisher Standard an).
+    public var markerSound: Bool
 
     public init(
         sampleInterval: TimeInterval = 5,
@@ -44,8 +46,10 @@ public struct AgentSettings: Codable, Equatable, Sendable {
         systemCPUPercent: Double = 90,
         language: AppLanguage = .system,
         memoryPressureAlerts: Bool = true,
-        sendCrashReports: Bool = false
+        sendCrashReports: Bool = false,
+        markerSound: Bool = true
     ) {
+        self.markerSound = markerSound
         self.sendCrashReports = sendCrashReports
         self.memoryPressureAlerts = memoryPressureAlerts
         self.language = language
@@ -77,6 +81,7 @@ public struct AgentSettings: Codable, Equatable, Sendable {
         language = try container.decodeIfPresent(AppLanguage.self, forKey: .language) ?? fallback.language
         memoryPressureAlerts = try container.decodeIfPresent(Bool.self, forKey: .memoryPressureAlerts) ?? fallback.memoryPressureAlerts
         sendCrashReports = try container.decodeIfPresent(Bool.self, forKey: .sendCrashReports) ?? fallback.sendCrashReports
+        markerSound = try container.decodeIfPresent(Bool.self, forKey: .markerSound) ?? fallback.markerSound
     }
 
     public func clamped() -> AgentSettings {
@@ -93,7 +98,8 @@ public struct AgentSettings: Codable, Equatable, Sendable {
             systemCPUPercent: min(max(systemCPUPercent, 30), 100),
             language: language,
             memoryPressureAlerts: memoryPressureAlerts,
-            sendCrashReports: sendCrashReports
+            sendCrashReports: sendCrashReports,
+            markerSound: markerSound
         )
     }
 

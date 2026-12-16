@@ -10,14 +10,16 @@ struct DashboardView: View {
     @State private var eventFilter = EventFilter.all
     @State private var exportMessage: String?
     @State private var selectedSubject: DetailSubject?
+    @State private var previewSubject: DetailSubject?
 
     @Environment(LanguageModel.self) private var languageModel
 
     var body: some View {
         let _ = languageModel.language
+        let settings = AgentSettings.load(from: HixupPaths.settingsURL)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                header
+                DashboardHero(status: status, history: model.history, range: $model.range, settings: settings)
                 if let history = model.history {
                     charts(history)
                     timeline(history)
@@ -35,32 +37,6 @@ struct DashboardView: View {
         })
     }
 
-    // MARK: - Kopf
-
-    private var subtitle: String {
-        let mood = StatusPresentation.mood(for: status.level)
-        guard let name = status.status.flatMap(StatusPresentation.hungriestApp(in:)) else { return mood }
-        return "\(mood) " + L10n.tr("Am hungrigsten: %@", name)
-    }
-
-    private var header: some View {
-        HStack(spacing: 12) {
-            Circle().fill(status.level.color).frame(width: 16, height: 16)
-            VStack(alignment: .leading) {
-                Text(status.status.map(StatusPresentation.headline(for:)) ?? L10n.tr("Keine aktuellen Daten"))
-                    .font(.title2.weight(.semibold))
-                Text(subtitle).foregroundStyle(.secondary)
-            }
-            Spacer()
-            Picker(L10n.tr("Zeitraum"), selection: $model.range) {
-                ForEach(HistoryRange.allCases, id: \.self) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .frame(width: 240)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     // MARK: - Diagramme
 
     private func charts(_ history: History) -> some View {
@@ -71,7 +47,8 @@ struct DashboardView: View {
                     title: L10n.tr("Freier Speicher"), unit: "%",
                     points: history.points.map { ($0.timestamp, $0.availableMemoryPercent) },
                     tint: .blue, alerts: history.alerts, markers: history.markers,
-                    threshold: settings.memoryLowPercent, domain: 0...100, focusedTime: model.focusedTime
+                    threshold: settings.memoryLowPercent, domain: 0...100, focusedTime: model.focusedTime,
+                    alertsBelowThreshold: true
                 )
                 cpuChart(history, threshold: settings.systemCPUPercent)
             }
@@ -129,11 +106,11 @@ struct DashboardView: View {
                     }
                     .width(70)
                 }
-                .frame(height: CGFloat(offenders.count) * 28 + 36)
+                .frame(minHeight: CGFloat(offenders.count) * 28 + 36, maxHeight: .infinity)
             }
         }
         .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
     }
 
@@ -207,12 +184,19 @@ struct DashboardView: View {
                 exportMenu(history)
             }
             if let exportMessage { Text(exportMessage).font(.caption).foregroundStyle(.secondary) }
-            if items.isEmpty {
-                Text(L10n.tr("Keine Alerts oder Marker im Zeitraum")).foregroundStyle(.secondary)
-            }
-            ForEach(DayGrouping.group(items, date: \.time), id: \.day) { group in
-                Text(dayTitle(group.day)).font(.subheadline.weight(.semibold)).padding(.top, 4)
-                ForEach(group.items) { item in entryRow(item, history: history) }
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    if items.isEmpty {
+                        Text(L10n.tr("Nichts zu melden, Hixup döst.")).foregroundStyle(.secondary)
+                    }
+                    ForEach(DayGrouping.group(items, date: \.time), id: \.day) { group in
+                        Text(dayTitle(group.day)).font(.subheadline.weight(.semibold)).padding(.top, 4)
+                        ForEach(group.items) { item in entryRow(item, history: history) }
+                    }
+                }
+                .frame(width: 340, alignment: .leading)
+                EventPreview(subject: previewSubject ?? items.first?.subject, model: model) { selectedSubject = $0 }
+                    .frame(minHeight: 220)
             }
         }
         .padding(12)
@@ -223,7 +207,7 @@ struct DashboardView: View {
     private func entryRow(_ item: Entry, history: History) -> some View {
         Button {
             model.focusedTime = model.focusedTime == item.time ? nil : item.time
-            selectedSubject = item.subject
+            previewSubject = item.subject
         } label: {
             HStack(alignment: .firstTextBaseline) {
                 Image(systemName: item.icon).foregroundStyle(item.color)
@@ -243,6 +227,7 @@ struct DashboardView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(L10n.tr("Hebt den Zeitpunkt in den Diagrammen hervor"))
+        .simultaneousGesture(TapGesture(count: 2).onEnded { selectedSubject = item.subject })
         .contextMenu {
             if let marker = history.markers.first(where: { $0.timestamp == item.time }) {
                 Button(L10n.tr("Marker für KI kopieren")) { copyReport([marker]) }
