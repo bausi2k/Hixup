@@ -84,6 +84,10 @@ public struct SystemDetailProvider: SystemDetailProviding {
         return (candidates.first?.0, candidates.first?.1)
     }
 
+    public func bluetooth() -> BluetoothDetail? {
+        BluetoothProvider.read()
+    }
+
     /// Top 5 nach Footprint ueber alle Benutzer; `top` braucht dafuer keine Sonderrechte (~0,7 s).
     public func topMemory() async -> [MemoryConsumer]? {
         await Task.detached {

@@ -182,6 +182,8 @@ Zusätzlich liest Hixup am Marker die fünf Prozesse mit dem größten Speicher-
 
 **Netzwerk am Marker:** Hixup pingt das Gateway der primären Route und, wenn diese ein VPN ist, zusätzlich den Router der physischen Schnittstelle (`SCDynamicStore`, `State:/Network/Service/*/IPv4`). *Netzwerkprobleme* gilt nur für das lokale Gateway (über 20 ms, über 1 % Verlust) und das Internet. Die Strecke durch den Tunnel bewertet der Befund *VPN-Strecke* (Verlust ab 5 %, oder doppelte Latenz gegenüber dem Mittel früherer VPN-Marker der letzten 7 Tage, `VPNBaseline`). WLAN-Werte kommen aus CoreWLAN (`wlanChannel`, `rssiValue`, `noiseMeasurement`, `transmitRate`) und brauchen keine Ortungsfreigabe; SSID und BSSID liest Hixup nicht. Ein iPhone-Hotspot wird am Netz 172.20.10.0/28 erkannt.
 
+**Bluetooth am Marker:** Eingabegeräte kommen aus der HID-Liste von IOKit (`Transport` = Bluetooth/Bluetooth Low Energy, Generic Desktop 6/7 = Tastatur, 1/2 = Zeigegerät, gezählt je `LocationID`), Headsets aus CoreAudio (Transport Bluetooth, je Geräte-UID ohne `:input`/`:output`). *Telefonie-Modus* heißt: Der Bluetooth-Eingang läuft gerade mit höchstens 16 kHz; im Leerlauf melden Headsets 16 kHz ebenfalls, deshalb zählt nur ein laufender Eingang. Gespeichert werden nur Anzahlen. Eine Bluetooth-Freigabe ist nicht nötig.
+
 ## Marker-Export für KI
 
 Im Dashboard erzeugt "Für KI exportieren" (Bereich Ereignisse) einen Markdown-Bericht mit den Messwerten rund um die Marker (±5 Minuten), der Tiefenmessung, Systeminfos und einem Analyseauftrag. Der Bericht landet in der Zwischenablage oder in einer Datei und lässt sich direkt in eine KI einfügen. Er enthält nur Prozessnamen und Messwerte. Ein einzelner Marker lässt sich per Rechtsklick exportieren.

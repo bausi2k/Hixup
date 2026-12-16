@@ -195,11 +195,15 @@ public struct SystemDetail: Codable, Equatable, Sendable {
     public let network: NetworkDetail
     /// Top 5 nach Speicher-Footprint ueber alle Benutzer (aus `top`); `nil` in alten Markern.
     public let topMemory: [MemoryConsumer]?
+    /// Verbundene Bluetooth-Geraete nach Typ; `nil` in alten Markern.
+    public let bluetooth: BluetoothDetail?
 
     public init(
         memoryPressure: MemoryPressureLevel, swapUsedBytes: UInt64, swapTotalBytes: UInt64,
-        thermal: ThermalLevel, lowPowerMode: Bool, network: NetworkDetail, topMemory: [MemoryConsumer]? = nil
+        thermal: ThermalLevel, lowPowerMode: Bool, network: NetworkDetail, topMemory: [MemoryConsumer]? = nil,
+        bluetooth: BluetoothDetail? = nil
     ) {
+        self.bluetooth = bluetooth
         self.topMemory = topMemory
         self.memoryPressure = memoryPressure
         self.swapUsedBytes = swapUsedBytes

@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Ursachenanalyse P1: Bluetooth/WLAN-Konflikt
+
+- Tiefenmessung am Marker: verbundene Bluetooth-Tastaturen, Mäuse/Trackpads und Headsets (nur Anzahl, keine Namen), Headset im Telefonie-Modus (Eingang läuft mit höchstens 16 kHz). Ohne Bluetooth- oder Mikrofon-Freigabe, weil nur Geräteeigenschaften aus IOKit und CoreAudio gelesen werden
+- Neuer Befund *Bluetooth/WLAN-Konflikt*: WLAN im 2,4-GHz-Band oder iPhone-Hotspot plus mindestens zwei Bluetooth-Eingabegeräte (Mittel), mit Headset im Telefonie-Modus Hoch; Empfehlung 5-GHz-Netz, Kabel oder Hotspot per USB, Headset über eigenen Dongle
+
 ### Immer erfassen: Liste mit +/−
 
 - Die Prozesse unter *Immer erfassen* stehen in einer Liste mit +/− statt in einem Freitextfeld

@@ -7,10 +7,12 @@ public protocol SystemDetailProviding: Sendable {
     func lowPowerMode() -> Bool
     func network() async -> NetworkDetail
     func topMemory() async -> [MemoryConsumer]?
+    func bluetooth() -> BluetoothDetail?
 }
 
 public extension SystemDetailProviding {
     func topMemory() async -> [MemoryConsumer]? { nil }
+    func bluetooth() -> BluetoothDetail? { nil }
 }
 
 /// Sammelt die Tiefenmessung fuer einen Marker aus einem austauschbaren Provider.
@@ -31,7 +33,8 @@ public struct SystemDetailCollector: Sendable {
             thermal: provider.thermalLevel(),
             lowPowerMode: provider.lowPowerMode(),
             network: await provider.network(),
-            topMemory: await topMemory
+            topMemory: await topMemory,
+            bluetooth: provider.bluetooth()
         )
     }
 }

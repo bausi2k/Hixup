@@ -273,3 +273,12 @@
 "nein" = "no";
 "VPN-Tunnel-Gateway: %@ (nur Info)" = "VPN tunnel gateway: %@ (info only)";
 "Lokales Gateway (%@): %@" = "Local gateway (%@): %@";
+
+/* Bluetooth und Funk */
+"WLAN im 2,4-GHz-Band" = "Wi-Fi in the 2.4 GHz band";
+"%d Bluetooth-Eingabegeräte" = "%d Bluetooth input devices";
+"Headset im Telefonie-Modus" = "headset in telephony mode";
+"Empfehlung: 5-GHz-Netz, Kabel oder Hotspot per USB; Headset über eigenen Dongle" = "recommendation: 5 GHz network, cable or hotspot via USB; headset via its own dongle";
+"Bluetooth/WLAN-Konflikt" = "Bluetooth/Wi-Fi conflict";
+"Bluetooth: Tastatur %d, Maus/Trackpad %d, Headset %d" = "Bluetooth: keyboard %d, mouse/trackpad %d, headset %d";
+"(Telefonie-Modus)" = "(telephony mode)";
