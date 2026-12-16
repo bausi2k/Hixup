@@ -75,11 +75,14 @@ private func diagnose(_ detail: SystemDetail?, snapshots: [Snapshot] = [snap(1_0
         #expect(finding?.evidence.contains("33,3") == true)
     }
 
-    @Test func slowRouterIsMediumAndMentionsVPN() {
+    @Test func aSlowGatewayBehindTheVPNIsNoNetworkFinding() {
         let slow = LatencyProbe(host: "g", averageMs: 45, maxMs: 90, packetLossPercent: 0)
-        let finding = diagnose(detail(kind: .vpn, gateway: slow)).first { $0.cause == .network }
-        #expect(finding?.confidence == .medium)
-        #expect(finding?.evidence.contains("VPN") == true)
+        #expect(!diagnose(detail(kind: .vpn, gateway: slow)).contains { $0.cause == .network })
+    }
+
+    @Test func aSlowRouterWithoutVPNIsMedium() {
+        let slow = LatencyProbe(host: "g", averageMs: 45, maxMs: 90, packetLossPercent: 0)
+        #expect(diagnose(detail(kind: .wifi, gateway: slow)).first { $0.cause == .network }?.confidence == .medium)
     }
 
     @Test func healthyValuesGiveASingleNothingFoundFinding() {

@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### Ursachenanalyse P1: Netzwerk und Funk
+
+- Tiefenmessung am Marker: physische Schnittstelle unter einem VPN mit eigenem Ping zum lokalen Gateway, Erkennung eines iPhone-Hotspots (Netz 172.20.10.0/28, gespeichert wird nur ja/nein) und WLAN-Funkwerte (Band, Kanal, RSSI, Rauschen, Senderate) ohne SSID/BSSID und ohne Ortungsfreigabe
+- **Geändert:** *Netzwerkprobleme* bewertet das lokale Gateway (über 20 ms oder über 1 % Verlust) statt des Gateways hinter dem VPN. Beispiel 16.12.: 71 ms durch den Tunnel, lokal 7 ms → kein Befund mehr
+- Neuer Befund *VPN-Strecke*: Paketverlust im Tunnel ab 5 % (Mittel) oder doppelte übliche Tunnel-Latenz der letzten 7 Tage (Niedrig, ab 3 früheren VPN-Markern)
+- Bericht: WLAN-Zeile, iPhone-Hotspot, VPN-Tunnel-Gateway (nur Info) und lokales Gateway
+
 ### Ursachenanalyse P1: CPU-Last je App
 
 - Prozesse merken sich ihre App (äußerste `.app` im Pfad), damit Helfer wie "Google Chrome Helper (Renderer)" zur App zählen

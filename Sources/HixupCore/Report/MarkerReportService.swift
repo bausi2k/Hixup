@@ -61,8 +61,13 @@ public struct MarkerReportService: Sendable {
         return MarkerInsight(
             marker: marker,
             metrics: MarkerMetrics.compute(marker: marker, snapshots: inWindow),
-            findings: MarkerDiagnosis(language: language, window: window)
-                .findings(marker: marker, snapshots: inWindow, settings: settings()),
+            findings: MarkerDiagnosis(language: language, window: window).findings(
+                marker: marker, snapshots: inWindow, settings: settings(),
+                vpnBaselineMs: VPNBaseline.meanTunnelMs(
+                    markers: (try? events.markers(from: marker.timestamp.addingTimeInterval(-VPNBaseline.lookback), to: marker.timestamp)) ?? [],
+                    before: marker.timestamp
+                )
+            ),
             sampleCount: inWindow.count
         )
     }

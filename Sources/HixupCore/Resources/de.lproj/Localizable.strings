@@ -249,3 +249,17 @@
 
 /* CPU-Last je App */
 "%@ über %@ %% für mindestens %@ s (bis %@ %%)" = "%@ über %@ %% für mindestens %@ s (bis %@ %%)";
+
+/* Netzwerk: lokales Gateway, VPN, Funk */
+"Paketverlust lokales Gateway %@ %%" = "Paketverlust lokales Gateway %@ %%";
+"lokales Gateway %@ ms" = "lokales Gateway %@ ms";
+"iPhone-Hotspot" = "iPhone-Hotspot";
+"VPN-Strecke" = "VPN-Strecke";
+"Paketverlust im Tunnel %@ %%" = "Paketverlust im Tunnel %@ %%";
+"Tunnel %@ ms, üblich %@ ms" = "Tunnel %@ ms, üblich %@ ms";
+"WLAN %@: %@ GHz, Kanal %d, RSSI %d dBm, Rauschen %d dBm, %@ Mbit/s" = "WLAN %@: %@ GHz, Kanal %d, RSSI %d dBm, Rauschen %d dBm, %@ Mbit/s";
+"iPhone-Hotspot: %@" = "iPhone-Hotspot: %@";
+"ja" = "ja";
+"nein" = "nein";
+"VPN-Tunnel-Gateway: %@ (nur Info)" = "VPN-Tunnel-Gateway: %@ (nur Info)";
+"Lokales Gateway (%@): %@" = "Lokales Gateway (%@): %@";

@@ -166,7 +166,7 @@ public struct MarkerReportBuilder: Sendable {
         let expected = max(Int(observed / max(input.settings.sampleInterval, 1)), 0)
 
         lines += [""] + metricTable(marker: marker, snapshots: inWindow)
-        if includeAssessment { lines += [""] + assessmentLines(marker: marker, snapshots: inWindow, settings: input.settings) }
+        if includeAssessment { lines += [""] + assessmentLines(marker: marker, snapshots: inWindow, settings: input.settings, markers: input.markers) }
         if inWindow.count * 10 < expected * 7 {
             lines += ["", t("Hinweis: Nur %d von ca. %d erwarteten Messpunkten im Fenster (lief der Dienst zeitweise nicht?).", inWindow.count, expected)]
         }
@@ -191,9 +191,9 @@ public struct MarkerReportBuilder: Sendable {
         return text
     }
 
-    private func assessmentLines(marker: Marker, snapshots: [Snapshot], settings: AgentSettings) -> [String] {
+    private func assessmentLines(marker: Marker, snapshots: [Snapshot], settings: AgentSettings, markers: [Marker]) -> [String] {
         let findings = MarkerDiagnosis(language: language, window: window)
-            .findings(marker: marker, snapshots: snapshots, settings: settings)
+            .findings(marker: marker, snapshots: snapshots, settings: settings, vpnBaselineMs: VPNBaseline.meanTunnelMs(markers: markers, before: marker.timestamp))
         var lines = [t("### Vorläufige Einschätzung von Hixup (heuristisch, kann falsch sein)")]
         for finding in findings {
             lines.append("- **\(finding.title)** (\(finding.confidence.name(language: language))): \(finding.evidence)")
@@ -217,7 +217,22 @@ public struct MarkerReportBuilder: Sendable {
         let network = detail.network
         let interface = network.interface.map { " (\($0))" } ?? ""
         lines.append(t("Netzwerk: %@", network.kind.name(language: language) + interface))
-        if let gateway = network.gateway { lines.append(t("Router (%@): %@", gateway.host, latencyText(gateway))) }
+        if let wifi = network.wifi {
+            let band = wifi.band == .ghz2_4 ? "2,4" : wifi.band.rawValue
+            lines.append(t(
+                "WLAN %@: %@ GHz, Kanal %d, RSSI %d dBm, Rauschen %d dBm, %@ Mbit/s",
+                network.physicalInterface ?? "", band, wifi.channel, wifi.rssi, wifi.noise, number(wifi.transmitRateMbps, fraction: 0)
+            ))
+        }
+        if let hotspot = network.hotspot { lines.append(t("iPhone-Hotspot: %@", hotspot ? t("ja") : t("nein"))) }
+        if let tunnel = network.tunnelGateway {
+            lines.append(t("VPN-Tunnel-Gateway: %@ (nur Info)", latencyText(tunnel)))
+        } else if let gateway = network.gateway {
+            lines.append(t("Router (%@): %@", gateway.host, latencyText(gateway)))
+        }
+        if let local = network.localGateway, network.kind == .vpn {
+            lines.append(t("Lokales Gateway (%@): %@", network.physicalInterface ?? local.host, latencyText(local)))
+        }
         if let internet = network.internet { lines.append(t("Internet (%@): %@", internet.host, latencyText(internet))) }
         return lines
     }
