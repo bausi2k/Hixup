@@ -9,6 +9,8 @@ struct DashboardHero: View {
     let settings: AgentSettings
     /// Sekundenwerte, solange das Dashboard im Vordergrund ist; sonst `nil` und es gilt der letzte Messpunkt.
     var livePower: LivePowerReading?
+    /// Takt der Live-Leistung; bestimmt, wie lange Fuellung und Balken zum neuen Wert gleiten.
+    var powerPace: PowerUpdatePace = .calm
 
     @State private var waveVisible = false
     @Environment(\.controlActiveState) private var activeState
@@ -138,7 +140,7 @@ struct DashboardHero: View {
                 value: StatusPresentation.energyText(power.watts), symbol: "bolt",
                 fill: FigureFill.power(watts: power.watts, adapterWatts: PowerSourceInfo.current()?.adapterWatts, rangeMaxWatts: rangeMaxWatts),
                 level: .normal,
-                details: power.breakdownLines(), bar: power.barShares
+                details: power.breakdownLines(), bar: power.barShares, transition: powerPace.transition
             )
             .help(powerHelp(appsWatts: latest?.energyWatts ?? 0))
         } else {
@@ -160,9 +162,13 @@ struct DashboardHero: View {
                 source = " " + L10n.tr("Netzteil %d W", adapter) + "."
             }
         }
-        return L10n.tr("Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. Im Vordergrund jede Sekunde neu, gemittelt über 5 s; CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@", StatusPresentation.energyText(appsWatts))
+        return L10n.tr("Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. Im Vordergrund alle %@ s neu, gemittelt über %@ s; CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@", seconds(powerPace.interval), seconds(powerPace.window), StatusPresentation.energyText(appsWatts))
             + source + " " + L10n.tr("Balken: CPU violett, GPU türkis, Neural Engine blau, RAM pink, Rest grau.") + " "
             + L10n.tr("Füllung: Anteil am Netzteil, am Akku am Höchstwert im Zeitraum.")
+    }
+
+    private func seconds(_ value: TimeInterval) -> String {
+        value.formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))
     }
 
     private func percent(_ value: Double) -> String {
@@ -182,11 +188,13 @@ private struct FigureTile: View {
     var details: [String] = []
     /// Optionaler Mini-Balken unter dem Titel.
     var bar: [(part: PowerTileValue.Part, fraction: Double)] = []
+    /// Dauer, mit der Fuellung und Balken zum neuen Wert gleiten.
+    var transition: TimeInterval = 1.2
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(title, systemImage: symbol).font(.caption).foregroundStyle(.secondary)
-            if !bar.isEmpty { ShareBar(shares: bar) }
+            if !bar.isEmpty { ShareBar(shares: bar, transition: transition) }
             Spacer(minLength: 4)
             // Wert rechts unten, gross und nach Zustand gefaerbt; Orange und Rot tragen zusaetzlich ein Symbol,
             // damit die Farbe nicht die einzige Information ist (HIG). Details stehen links neben dem Wert; ist das
@@ -214,7 +222,7 @@ private struct FigureTile: View {
                 GeometryReader { proxy in
                     Rectangle().fill(level.fillColor).frame(width: proxy.size.width * fill)
                 }
-                .animation(.smooth(duration: 1.2), value: fill)
+                .animation(.smooth(duration: transition), value: fill)
             }
         }
         .background(.quaternary.opacity(0.4))
@@ -253,6 +261,7 @@ private struct FigureTile: View {
 /// Duenner Balken mit den Anteilen von CPU, GPU, Neural Engine, RAM und Rest.
 private struct ShareBar: View {
     let shares: [(part: PowerTileValue.Part, fraction: Double)]
+    let transition: TimeInterval
 
     var body: some View {
         GeometryReader { proxy in
@@ -264,8 +273,8 @@ private struct ShareBar: View {
         }
         .frame(height: 6)
         .clipShape(Capsule())
-        // Live-Werte kommen jede Sekunde; gleitend statt springend.
-        .animation(.smooth(duration: 1.2), value: shares.map(\.fraction))
+        // Live-Werte kommen im Sekundentakt; gleitend statt springend.
+        .animation(.smooth(duration: transition), value: shares.map(\.fraction))
         .accessibilityHidden(true)
     }
 

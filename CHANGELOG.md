@@ -4,6 +4,14 @@
 
 ## [Unreleased] – Hixup sitzt, steht und galoppiert
 
+### Ruhigere Leistungs-Kachel
+
+- Die Live-Leistung misst standardmäßig alle 3 s und mittelt über 15 s; Füllung und Balken gleiten in 2,5 s zum neuen Wert
+- Neue Einstellung „Quick Power Updates“ (Darstellung): der frühere Takt mit Messung jede Sekunde, 5-s-Mittel und 1,2-s-Übergang
+- Im ruhigen Modus misst die App im Vordergrund nur noch ein Drittel so oft
+
+### Eigene Hunde
+
 - Eigene Hunde-Symbole im Asset-Katalog statt `dog.fill`: sechs SF Symbols (`hixup.dog.sit`, `hixup.dog.alert`, `hixup.dog.run.1` … `.4`), in Ebenen aufgeteilt
 - Alles gut: der Hund sitzt und atmet ruhig; ohne Daten sitzt er blass
 - Warnung: der Hund steht wachsam, alle 4 s bewegen sich Rute und Beine
