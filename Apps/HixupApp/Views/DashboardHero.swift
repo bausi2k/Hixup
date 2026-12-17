@@ -77,7 +77,7 @@ struct DashboardHero: View {
         .help(StatusPresentation.mood(for: status.level))
     }
 
-    /// Eigene Symbole im Asset-Katalog: sitzt still (ok), steht wachsam (Warnung), galoppiert (kritisch).
+    /// Eigene Symbole im Asset-Katalog: sitzt still (ok), steht wachsam und spitzt die Ohren (Warnung), galoppiert (kritisch).
     /// Ohne aktive App oder bei "Bewegung reduzieren" steht der Hund still; die Haltung zeigt den Zustand weiter an.
     @ViewBuilder
     private var dog: some View {
@@ -86,12 +86,11 @@ struct DashboardHero: View {
         case .sitting:
             Image(pose.symbolName(tick: 0))
                 .opacity(status.level == .unknown ? 0.4 : 1)
-        case .alert:
-            Image(pose.symbolName(tick: 0))
-                .symbolEffect(.wiggle.byLayer, options: .repeat(.periodic(delay: 4)), isActive: isAnimated)
-        case .running:
-            TimelineView(.animation(minimumInterval: MascotPose.gallopFrameInterval, paused: !isAnimated)) { context in
-                let tick = isAnimated ? Int(context.date.timeIntervalSinceReferenceDate / MascotPose.gallopFrameInterval) : 0
+        case .alert, .running:
+            // Bildwechsel im Takt der Haltung: wachsam spitzt er alle 5 s fuer 1 s die Ohren, kritisch galoppiert er.
+            let interval = pose.frameInterval ?? 1
+            TimelineView(.animation(minimumInterval: interval, paused: !isAnimated)) { context in
+                let tick = isAnimated ? Int(context.date.timeIntervalSinceReferenceDate / interval) : 0
                 Image(pose.symbolName(tick: tick))
             }
         }
