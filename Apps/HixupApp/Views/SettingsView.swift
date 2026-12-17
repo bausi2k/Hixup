@@ -18,6 +18,7 @@ struct SettingsView: View {
     @State private var message: String?
     @State private var lastLevel: SensitivityLevel
     @State private var showFineTuning = false
+    @AppStorage("quickPowerUpdates") private var quickPowerUpdates = false
 
     init() {
         let settings = AgentSettings.load(from: HixupPaths.settingsURL)
@@ -136,6 +137,11 @@ struct SettingsView: View {
                 ))
             } footer: {
                 Text(L10n.tr("Mindestens eines von beiden bleibt aktiv. Mit Menüleisten-Symbol steht Hixup nur im Dock, solange ein Fenster offen ist."))
+            }
+            Section {
+                Toggle(L10n.tr("Quick Power Updates"), isOn: $quickPowerUpdates)
+            } footer: {
+                Text(L10n.tr("Die Leistung im Dashboard misst jede Sekunde und springt schneller. Standard: alle 3 s, gemittelt über 15 s."))
             }
         }
     }

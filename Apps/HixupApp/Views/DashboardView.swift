@@ -16,6 +16,7 @@ struct DashboardView: View {
     @Environment(\.controlActiveState) private var activeState
     @State private var livePower = LivePowerModel()
     @State private var dashboardVisible = false
+    @AppStorage("quickPowerUpdates") private var quickPowerUpdates = false
 
     var body: some View {
         let _ = languageModel.language
@@ -23,7 +24,8 @@ struct DashboardView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 DashboardHero(
-                    status: status, history: model.history, range: $model.range, settings: settings, livePower: livePower.reading
+                    status: status, history: model.history, range: $model.range, settings: settings, livePower: livePower.reading,
+                    powerPace: PowerUpdatePace(quickUpdates: quickPowerUpdates)
                 )
                 if let history = model.history {
                     charts(history)
@@ -41,11 +43,21 @@ struct DashboardView: View {
             model.setVisible(visible)
             dashboardVisible = visible
         })
-        // Zweistufig: im Vordergrund jede Sekunde live, sonst nur der Dienst im eingestellten Intervall.
-        .task(id: LivePowerSampler.shouldRun(appActive: activeState != .inactive, dashboardVisible: dashboardVisible)) {
-            guard LivePowerSampler.shouldRun(appActive: activeState != .inactive, dashboardVisible: dashboardVisible) else { return }
-            await livePower.run()
+        // Zweistufig: im Vordergrund live im gewaehlten Tempo, sonst nur der Dienst im eingestellten Intervall.
+        .task(id: LiveRun(active: liveActive, quick: quickPowerUpdates)) {
+            guard liveActive else { return }
+            await livePower.run(pace: PowerUpdatePace(quickUpdates: quickPowerUpdates))
         }
+    }
+
+    private var liveActive: Bool {
+        LivePowerSampler.shouldRun(appActive: activeState != .inactive, dashboardVisible: dashboardVisible)
+    }
+
+    /// Startet die Live-Messung neu, wenn sich Sichtbarkeit oder Tempo aendern.
+    private struct LiveRun: Equatable {
+        let active: Bool
+        let quick: Bool
     }
 
     // MARK: - Diagramme

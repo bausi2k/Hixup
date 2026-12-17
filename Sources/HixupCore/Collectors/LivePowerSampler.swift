@@ -11,12 +11,10 @@ public struct LivePowerReading: Equatable, Sendable {
     }
 }
 
-/// Misst im Vordergrund jede Sekunde selbst. Im Hintergrund misst nur der Dienst im eingestellten
+/// Misst im Vordergrund selbst im Takt von `pace`. Im Hintergrund misst nur der Dienst im eingestellten
 /// Intervall; die Live-Werte landen nicht in der Datenbank.
 public final class LivePowerSampler: Sendable {
-    public static let interval: TimeInterval = 1
-    /// Glaettungsfenster: Gesamtwert und Aufteilung gelten fuer dieselben letzten Sekunden.
-    public static let window: TimeInterval = 5
+    public let pace: PowerUpdatePace
 
     private let total: SystemPowerCollector
     private let parts: ComponentPowerCollector
@@ -24,11 +22,13 @@ public final class LivePowerSampler: Sendable {
     nonisolated(unsafe) private var recent: [(date: Date, watts: Double)] = []
 
     public init(
+        pace: PowerUpdatePace = .calm,
         total: SystemPowerCollector = SystemPowerCollector(),
-        parts: ComponentPowerCollector = ComponentPowerCollector(span: LivePowerSampler.window)
+        parts: ComponentPowerCollector? = nil
     ) {
+        self.pace = pace
         self.total = total
-        self.parts = parts
+        self.parts = parts ?? ComponentPowerCollector(span: pace.window)
     }
 
     public func sample(at date: Date) -> LivePowerReading? {
@@ -37,7 +37,7 @@ public final class LivePowerSampler: Sendable {
         lock.lock()
         defer { lock.unlock() }
         recent.append((date, watts))
-        recent.removeAll { date.timeIntervalSince($0.date) >= Self.window }
+        recent.removeAll { date.timeIntervalSince($0.date) >= pace.window }
         let average = recent.map(\.watts).reduce(0, +) / Double(recent.count)
         return LivePowerReading(watts: average, parts: breakdown)
     }

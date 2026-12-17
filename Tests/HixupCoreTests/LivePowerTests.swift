@@ -89,7 +89,6 @@ private struct FixedEnergy: EnergyCountersProviding {
     }
 
     @Test func liveMeasuringRunsOnlyWhileTheAppIsActiveAndTheDashboardVisible() {
-        #expect(LivePowerSampler.interval == 1)
         #expect(LivePowerSampler.shouldRun(appActive: true, dashboardVisible: true))
         #expect(!LivePowerSampler.shouldRun(appActive: false, dashboardVisible: true))
         #expect(!LivePowerSampler.shouldRun(appActive: true, dashboardVisible: false))
@@ -109,7 +108,7 @@ private struct LumpyEnergy: EnergyCountersProviding {
 @Suite struct LivePowerWindowTests {
     @Test func theLiveBreakdownIsSmoothedOverAWindow() {
         let clock = LumpyEnergy.Clock()
-        let collector = ComponentPowerCollector(provider: LumpyEnergy(clock: clock), span: LivePowerSampler.window)
+        let collector = ComponentPowerCollector(provider: LumpyEnergy(clock: clock), span: PowerUpdatePace.quick.window)
         var values: [Double] = []
         for second in 0...12 {
             clock.seconds = Double(second)
@@ -126,12 +125,43 @@ private struct LumpyEnergy: EnergyCountersProviding {
             func watts() -> Double? { list.isEmpty ? nil : list.removeFirst() }
         }
         let sampler = LivePowerSampler(
+            pace: .quick,
             total: SystemPowerCollector(sensor: Values([4, 8, 6, 10, 2, 20]), provider: TelemetrySequence([[:]])),
-            parts: ComponentPowerCollector(provider: FixedEnergy(), span: LivePowerSampler.window)
+            parts: ComponentPowerCollector(provider: FixedEnergy(), span: PowerUpdatePace.quick.window)
         )
         var last: LivePowerReading?
         for second in 0..<6 { last = sampler.sample(at: Date(timeIntervalSince1970: Double(second))) }
         // Fenster 5 s: die Werte von Sekunde 1 bis 5 (8, 6, 10, 2, 20) → 9,2 W
+        #expect(last.map { abs($0.watts - 9.2) < 0.001 } == true)
+    }
+}
+
+@Suite struct PowerUpdatePaceTests {
+    @Test func calmIsTheDefaultAndQuickKeepsTheFormerPace() {
+        #expect(PowerUpdatePace(quickUpdates: false) == .calm)
+        #expect(PowerUpdatePace(quickUpdates: true) == .quick)
+        #expect(PowerUpdatePace.quick.interval == 1)
+        #expect(PowerUpdatePace.quick.window == 5)
+        #expect(PowerUpdatePace.quick.transition == 1.2)
+        #expect(PowerUpdatePace.calm.interval == 3)
+        #expect(PowerUpdatePace.calm.window == 15)
+        #expect(PowerUpdatePace.calm.transition == 2.5)
+    }
+
+    @Test func theCalmSamplerAveragesOverFifteenSeconds() {
+        final class Values: PowerSensorReading, @unchecked Sendable {
+            var list: [Double]
+            init(_ list: [Double]) { self.list = list }
+            func watts() -> Double? { list.isEmpty ? nil : list.removeFirst() }
+        }
+        let sampler = LivePowerSampler(
+            pace: .calm,
+            total: SystemPowerCollector(sensor: Values([30, 4, 8, 6, 10, 2, 20]), provider: TelemetrySequence([[:]])),
+            parts: ComponentPowerCollector(provider: FixedEnergy(), span: PowerUpdatePace.calm.window)
+        )
+        var last: LivePowerReading?
+        for step in 0..<7 { last = sampler.sample(at: Date(timeIntervalSince1970: Double(step * 3))) }
+        // Alle 3 s, Fenster 15 s: nur Werte juenger als 15 s, also Sekunde 6 bis 18 (8, 6, 10, 2, 20) → 9,2 W
         #expect(last.map { abs($0.watts - 9.2) < 0.001 } == true)
     }
 }

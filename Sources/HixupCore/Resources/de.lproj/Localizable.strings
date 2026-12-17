@@ -300,8 +300,11 @@
 "### Leistung" = "### Leistung";
 "Akku lädt mit %@" = "Akku lädt mit %@";
 "Netzteil %d W" = "Netzteil %d W";
-"Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. Im Vordergrund jede Sekunde neu, gemittelt über 5 s; CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@" = "Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. Im Vordergrund jede Sekunde neu, gemittelt über 5 s; CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@";
+"Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. Im Vordergrund alle %@ s neu, gemittelt über %@ s; CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@" = "Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. Im Vordergrund alle %@ s neu, gemittelt über %@ s; CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@";
 "Leistung Mac · live" = "Leistung Mac · live";
 "über der Schwelle" = "über der Schwelle";
 "Balken: CPU violett, GPU türkis, Neural Engine blau, RAM pink, Rest grau." = "Balken: CPU violett, GPU türkis, Neural Engine blau, RAM pink, Rest grau.";
 "Füllung: Anteil am Netzteil, am Akku am Höchstwert im Zeitraum." = "Füllung: Anteil am Netzteil, am Akku am Höchstwert im Zeitraum.";
+
+"Quick Power Updates" = "Quick Power Updates";
+"Die Leistung im Dashboard misst jede Sekunde und springt schneller. Standard: alle 3 s, gemittelt über 15 s." = "Die Leistung im Dashboard misst jede Sekunde und springt schneller. Standard: alle 3 s, gemittelt über 15 s.";
