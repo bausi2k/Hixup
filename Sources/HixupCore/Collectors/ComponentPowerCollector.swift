@@ -17,21 +17,32 @@ public final class ComponentPowerCollector: @unchecked Sendable {
     }
 
     private let provider: any EnergyCountersProviding
+    private let span: TimeInterval
     private let lock = NSLock()
-    private var baseline: (joules: [String: Double], date: Date)?
+    private var history: [(joules: [String: Double], date: Date)] = []
 
-    public init(provider: any EnergyCountersProviding = IOReportEnergyProvider()) {
+    /// - Parameter span: Mindestabstand zum Vergleichswert. Die Zaehler fuer CPU und RAM springen nur etwa
+    ///   alle 2 s; fuer die Live-Anzeige glaettet ein Fenster von einigen Sekunden diese Schuebe. `0` heisst:
+    ///   Vergleich mit der vorigen Messung (Dienst, 5 s Abstand).
+    public init(provider: any EnergyCountersProviding = IOReportEnergyProvider(), span: TimeInterval = 0) {
         self.provider = provider
+        self.span = span
     }
 
-    /// - Returns: Leistung seit der letzten Messung; `nil` ohne Vergleichswert, ohne CPU-Kanal oder nach
+    /// - Returns: Leistung seit dem Vergleichswert; `nil` ohne Vergleichswert, ohne CPU-Kanal oder nach
     ///   einem Zuruecksetzen der Zaehler.
     public func collect(at date: Date) -> ComponentPower? {
         let current = provider.read().map(Self.joulesByChannel)
         lock.lock()
         defer { lock.unlock() }
-        let previous = baseline
-        baseline = current.map { ($0, date) }
+        let previous = history.last { date.timeIntervalSince($0.date) >= span }
+        if let current {
+            history.append((current, date))
+            history.removeAll { date.timeIntervalSince($0.date) > span + 10 }
+            if let previous { history.removeAll { $0.date < previous.date } }
+        } else {
+            history.removeAll()
+        }
 
         guard let current, let previous else { return nil }
         let seconds = date.timeIntervalSince(previous.date)
@@ -39,7 +50,10 @@ public final class ComponentPowerCollector: @unchecked Sendable {
         var watts: [String: Double] = [:]
         for (name, joules) in current {
             let delta = joules - (previous.joules[name] ?? joules)
-            guard delta >= 0 else { return nil }
+            guard delta >= 0 else {
+                history = [(current, date)]
+                return nil
+            }
             watts[name] = delta / seconds
         }
         return ComponentPower(

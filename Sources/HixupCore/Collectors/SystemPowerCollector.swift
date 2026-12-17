@@ -20,17 +20,52 @@ public struct SmartBatteryTelemetryProvider: PowerTelemetryProviding {
     }
 }
 
-/// Leistungsaufnahme des ganzen Macs in Watt, inklusive Display, Grafik und restlichem System.
-/// Im Gegensatz zur Energie der Apps ist das kein Schaetzwert je Prozess, sondern die gemessene Systemlast.
-public struct SystemPowerCollector: Sendable {
-    private let provider: any PowerTelemetryProviding
+/// Ein Sensor, der die Gesamtleistung direkt in Watt liefert; `nil`, wenn es ihn nicht gibt.
+public protocol PowerSensorReading: Sendable {
+    func watts() -> Double?
+}
 
-    public init(provider: any PowerTelemetryProviding = SmartBatteryTelemetryProvider()) {
+/// Leistungsaufnahme des ganzen Macs in Watt, inklusive Display, Grafik und restlichem System.
+/// Erste Wahl ist der SMC-Sensor (jede Sekunde neu). Ohne ihn dient der Akku-Treiber, der nur etwa jede
+/// Minute aktualisiert; dann wird der Mittelwert dieser Minute aus den Akkumulatoren gebildet, nicht ein
+/// zufaelliger Momentwert.
+public final class SystemPowerCollector: @unchecked Sendable {
+    private let sensor: any PowerSensorReading
+    private let provider: any PowerTelemetryProviding
+    private let lock = NSLock()
+    private var accumulator: (energy: Double, count: Double)?
+    private var minuteAverage: Double?
+
+    public init(
+        sensor: any PowerSensorReading = SMCPowerSensor(),
+        provider: any PowerTelemetryProviding = SmartBatteryTelemetryProvider()
+    ) {
+        self.sensor = sensor
         self.provider = provider
     }
 
     public func collect() -> Double? {
-        provider.read().flatMap(Self.watts(from:))
+        if let watts = sensor.watts(), watts > 0 { return watts }
+        guard let telemetry = provider.read() else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        updateMinuteAverage(telemetry)
+        return minuteAverage ?? Self.watts(from: telemetry)
+    }
+
+    /// Bildet aus `AccumulatedSystemLoad` (Summe in mW) und `SystemLoadAccumulatorCount` den Mittelwert
+    /// seit der letzten Aktualisierung des Treibers; nach einem Zuruecksetzen beginnt es neu.
+    private func updateMinuteAverage(_ telemetry: [String: Any]) {
+        guard let energy = (telemetry["AccumulatedSystemLoad"] as? NSNumber)?.doubleValue,
+              let count = (telemetry["SystemLoadAccumulatorCount"] as? NSNumber)?.doubleValue
+        else { return }
+        defer { accumulator = (energy, count) }
+        guard let previous = accumulator else { return }
+        if count < previous.count || energy < previous.energy {
+            minuteAverage = nil
+        } else if count > previous.count {
+            minuteAverage = (energy - previous.energy) / (count - previous.count) / 1_000
+        }
     }
 
     /// `SystemLoad` ist die Last des Systems; `SystemPowerIn` die Eingangsleistung (Ersatz, falls die Last fehlt).

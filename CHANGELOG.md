@@ -6,6 +6,9 @@
 
 ### Leistung aufgeteilt
 
+- **Neue Quelle für die Gesamtleistung:** der SMC-Sensor `PSTR` (jede Sekunde, ohne Root) statt des Akku-Treibers, der nur etwa jede Minute aktualisiert. Ohne SMC-Wert nutzt Hixup den echten Minutenmittelwert des Akku-Treibers statt eines Momentwerts
+- **Zweistufig:** Ist die App aktiv und das Dashboard sichtbar, misst die Kachel *Leistung Mac · live* jede Sekunde selbst (gemittelt über 5 s, Gesamtwert und Aufteilung aus demselben Fenster). Im Hintergrund misst nur der Dienst im eingestellten Intervall; Live-Werte kommen nicht in die Datenbank
+
 - Alle Kennzahl-Kacheln sind gleich hoch; die Aufteilung steht kompakt in einer Zeile (*CPU 0,6 · GPU 0,0 · RAM 0,2 · Rest 4,5 W*)
 - Die Kachel *Leistung Mac* zeigt darunter die Aufteilung auf CPU, GPU, RAM (und die Neural Engine, wenn sie arbeitet) sowie den Rest für Bildschirm, SSD und Anschlüsse
 - Hinweis unter dem Wert: externe Bildschirme zählen nicht mit; dazu Netzteil-Nennleistung oder die Ladeleistung des Akkus

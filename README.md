@@ -188,6 +188,8 @@ Zusätzlich liest Hixup am Marker die fünf Prozesse mit dem größten Speicher-
 
 **Leistungsaufteilung:** `ComponentPowerCollector` liest die Gruppe *Energy Model* über `libIOReport` (zur Laufzeit per `dlopen` geladen, private Apple-Schnittstelle, ohne Root) und rechnet die Kanäle `CPU Energy`, `GPU Energy`, `ANE` und `DRAM` aus der Differenz zweier Messungen in Watt um. Der Rest zur gemessenen Gesamtlast (`SystemLoad`) sind Bildschirm, SSD und Anschlüsse. Die Werte landen im Snapshot und in den Spalten `pw_cpu`, `pw_gpu`, `pw_ane`, `pw_dram`. Ohne IOReport bleibt es bei der Gesamtleistung. Externe Bildschirme sind nicht messbar.
 
+**Gesamtleistung und Live-Modus:** `SystemPowerCollector` liest zuerst `PSTR` über `SMCPowerSensor` (IOKit `AppleSMC`, ohne Root, jede Sekunde neu). Fehlt der Schlüssel, bildet er aus `AccumulatedSystemLoad` und `SystemLoadAccumulatorCount` des Akku-Treibers den Mittelwert seit dessen letzter Aktualisierung (~60 s). Die CPU- und RAM-Zähler von IOReport springen nur etwa alle 2 s; `LivePowerSampler` mittelt deshalb Gesamtwert und Aufteilung über dasselbe 5-s-Fenster. Er läuft nur, solange die App aktiv und das Dashboard sichtbar ist (`LivePowerModel`, Takt 1 s).
+
 ## Marker-Export für KI
 
 Im Dashboard erzeugt "Für KI exportieren" (Bereich Ereignisse) einen Markdown-Bericht mit den Messwerten rund um die Marker (±5 Minuten), der Tiefenmessung, Systeminfos und einem Analyseauftrag. Der Bericht landet in der Zwischenablage oder in einer Datei und lässt sich direkt in eine KI einfügen. Er enthält nur Prozessnamen und Messwerte. Ein einzelner Marker lässt sich per Rechtsklick exportieren.
