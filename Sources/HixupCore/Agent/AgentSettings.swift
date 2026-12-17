@@ -111,6 +111,17 @@ public struct AgentSettings: Codable, Equatable, Sendable {
         return settings.clamped()
     }
 
+    /// Speichert nur, wenn sich die (begrenzten) Werte gegenueber `previous` geaendert haben. Fuer das
+    /// sofortige Uebernehmen im Einstellungsfenster, das bei jeder Aenderung aufruft.
+    /// - Returns: `true`, wenn geschrieben wurde.
+    @discardableResult
+    public func save(to url: URL, ifChangedFrom previous: AgentSettings) throws -> Bool {
+        let settings = clamped()
+        guard settings != previous.clamped() else { return false }
+        try settings.save(to: url)
+        return true
+    }
+
     public func save(to url: URL) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

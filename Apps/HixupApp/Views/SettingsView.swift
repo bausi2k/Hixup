@@ -42,15 +42,49 @@ struct SettingsView: View {
 
     var body: some View {
         let _ = languageModel.language
+        TabView {
+            Tab(L10n.tr("Alarme"), systemImage: "bell.badge") { alarmsPane }
+            Tab(L10n.tr("Messung"), systemImage: "gauge.with.dots.needle.33percent") { measurementPane }
+            Tab(L10n.tr("Marker"), systemImage: "flag") { markerPane }
+            Tab(L10n.tr("Darstellung"), systemImage: "paintbrush") { appearancePane }
+            Tab(L10n.tr("Datenschutz"), systemImage: "hand.raised") { privacyPane }
+        }
+        .frame(width: 500)
+        // Wie in den Systemeinstellungen gilt jede Aenderung sofort. `task(id:)` bricht bei jeder weiteren
+        // Aenderung ab und startet neu; gespeichert wird erst nach 0,5 s Ruhe.
+        .task(id: draft) {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            save()
+        }
+    }
+
+    // MARK: - Reiter
+
+    private func pane<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         Form {
+            content()
+            if let message {
+                Text(message).font(.caption).foregroundStyle(.red)
+            }
+        }
+        .formStyle(.grouped)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var alarmsPane: some View {
+        pane {
             Section {
                 sensitivity
                 DisclosureGroup(L10n.tr("Feineinstellung der Schwellen"), isExpanded: $showFineTuning) { thresholds }
-            } header: {
-                Text(L10n.tr("Alarme"))
             } footer: {
                 Text(L10n.tr("Ein Alarm entsteht, wenn ein Wert seine Schwelle für die Mindestdauer überschreitet."))
             }
+        }
+    }
+
+    private var measurementPane: some View {
+        pane {
             Section {
                 Stepper(value: $interval, in: 1...300, step: 1) {
                     LabeledContent(L10n.tr("Messintervall"), value: "\(Int(interval)) s")
@@ -61,8 +95,6 @@ struct SettingsView: View {
                 Stepper(value: $retentionDays, in: 1...365) {
                     LabeledContent(L10n.tr("Aufbewahrung"), value: L10n.tr("%d Tage", retentionDays))
                 }
-            } header: {
-                Text(L10n.tr("Messung"))
             } footer: {
                 Text(L10n.tr("Kürzere Intervalle erkennen Spitzen genauer, brauchen aber mehr Speicherplatz."))
             }
@@ -73,6 +105,22 @@ struct SettingsView: View {
             } footer: {
                 Text(L10n.tr("Diese Prozesse erfasst Hixup bei jeder Messung, auch ohne Last, z. B. Citrix Viewer."))
             }
+        }
+    }
+
+    private var markerPane: some View {
+        pane {
+            Section {
+                LabeledContent("Hotkey", value: "⌃⌥⌘H")
+                Toggle(L10n.tr("Ton beim Setzen"), isOn: $markerSound)
+            } footer: {
+                Text(L10n.tr("Setzt in jeder App eine Markierung \"jetzt ruckelt es\" im Verlauf. Läuft über den Hintergrunddienst."))
+            }
+        }
+    }
+
+    private var appearancePane: some View {
+        pane {
             Section {
                 @Bindable var languageModel = languageModel
                 Picker(L10n.tr("Sprache"), selection: $languageModel.language) {
@@ -86,35 +134,20 @@ struct SettingsView: View {
                 Toggle(L10n.tr("Menüleisten-Symbol anzeigen"), isOn: Binding(
                     get: { visibility.value.showMenuBarItem }, set: { visibility.setMenuBar($0) }
                 ))
-            } header: {
-                Text(L10n.tr("Darstellung"))
             } footer: {
                 Text(L10n.tr("Mindestens eines von beiden bleibt aktiv. Mit Menüleisten-Symbol steht Hixup nur im Dock, solange ein Fenster offen ist."))
             }
-            Section {
-                LabeledContent("Hotkey", value: "⌃⌥⌘H")
-                Toggle(L10n.tr("Ton beim Setzen"), isOn: $markerSound)
-            } header: {
-                Text(L10n.tr("Marker"))
-            } footer: {
-                Text(L10n.tr("Setzt in jeder App eine Markierung \"jetzt ruckelt es\" im Verlauf. Läuft über den Hintergrunddienst."))
-            }
+        }
+    }
+
+    private var privacyPane: some View {
+        pane {
             Section {
                 Toggle(L10n.tr("Absturzberichte senden"), isOn: $sendCrashReports)
-            } header: {
-                Text(L10n.tr("Datenschutz"))
             } footer: {
                 Text(L10n.tr("Hilft, Abstürze und Hänger zu beheben. Gesendet werden Absturzdaten und Systemversion an Sentry (EU), keine Messwerte, Prozessnamen oder persönlichen Daten. Gilt ab dem nächsten Start."))
             }
-            HStack {
-                if let message { Text(message).font(.caption).foregroundStyle(.secondary) }
-                Spacer()
-                Button(L10n.tr("Sichern"), action: save).keyboardShortcut(.defaultAction)
-            }
         }
-        .formStyle(.grouped)
-        .frame(width: 440)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: - Empfindlichkeit
@@ -198,18 +231,22 @@ struct SettingsView: View {
                 Button(L10n.tr("Standardwerte (Border Collie)")) { select(.borderCollie) }
                 }
 
-    private func save() {
-        let settings = AgentSettings(
+    /// Alle Werte des Fensters als Einstellungen; Grundlage fuer das sofortige Speichern.
+    private var draft: AgentSettings {
+        AgentSettings(
             sampleInterval: interval, retentionDays: retentionDays,
             watchedProcessNames: watched.names, topProcessCount: topCount,
             memoryLowPercent: memoryLow, processCPUPercent: cpuPercent, processEnergyWatts: energyWatts,
             memoryMinimumSeconds: memorySeconds, loadMinimumSeconds: loadSeconds,
             systemCPUPercent: systemCPU, language: languageModel.language, memoryPressureAlerts: pressureAlerts,
             sendCrashReports: sendCrashReports, markerSound: markerSound
-        ).clamped()
+        )
+    }
+
+    private func save() {
         do {
-            try settings.save(to: HixupPaths.settingsURL)
-            message = L10n.tr("Gesichert. Der Dienst übernimmt es bei der nächsten Messung.")
+            try draft.save(to: HixupPaths.settingsURL, ifChangedFrom: AgentSettings.load(from: HixupPaths.settingsURL))
+            message = nil
         } catch {
             message = L10n.tr("Fehler: %@", error.localizedDescription)
         }

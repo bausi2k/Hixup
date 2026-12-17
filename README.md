@@ -146,7 +146,7 @@ Hinweis: Der Agent wird von launchd per Bundle-ID gefunden. Jede registrierte Ko
 
 ## Schwellen anpassen
 
-Im Einstellungsfenster stellst Du ein, ab wann Hixup warnt (freier Speicher, Prozess-CPU, Prozess-Energie) und wie lange der Zustand anhalten muss. Der Agent uebernimmt Aenderungen bei der naechsten Messung; Popover und Dashboard nutzen dieselben Werte.
+Das Einstellungsfenster hat Reiter in der Symbolleiste (Alarme, Messung, Marker, Darstellung, Datenschutz), wie es die HIG für App-Einstellungen vorsieht. Änderungen gelten sofort: `SettingsView` speichert per `task(id:)` nach 0,5 s Ruhe und schreibt nur bei echten Änderungen (`AgentSettings.save(to:ifChangedFrom:)`). Im Einstellungsfenster stellst Du ein, ab wann Hixup warnt (freier Speicher, Prozess-CPU, Prozess-Energie) und wie lange der Zustand anhalten muss. Der Agent uebernimmt Aenderungen bei der naechsten Messung; Popover und Dashboard nutzen dieselben Werte.
 
 Unter *Immer erfassen* pflegst Du Prozesse, die Hixup bei jeder Messung aufnimmt, auch ohne Last. **+** zeigt die laufenden Prozesse mit genau den Namen, die Hixup misst (`SystemProcessLister`), damit es keine Tippfehler gibt; Namen nicht laufender Prozesse gibst Du unten im Popover ein. `WatchedProcessList` verhindert leere Einträge und Duplikate.
 

@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Einstellungen mit Reitern
+
+- Das Einstellungsfenster ist in Reiter gegliedert: Alarme, Messung (mit *Immer erfassen*), Marker, Darstellung, Datenschutz
+- Änderungen gelten sofort: Hixup speichert nach 0,5 s ohne weitere Änderung, der Knopf *Sichern* entfällt. Geschrieben wird nur, wenn sich ein Wert wirklich geändert hat
+
 ### Ursachenanalyse P1: Bluetooth/WLAN-Konflikt
 
 - Tiefenmessung am Marker: verbundene Bluetooth-Tastaturen, Mäuse/Trackpads und Headsets (nur Anzahl, keine Namen), Headset im Telefonie-Modus (Eingang läuft mit höchstens 16 kHz). Ohne Bluetooth- oder Mikrofon-Freigabe, weil nur Geräteeigenschaften aus IOKit und CoreAudio gelesen werden
