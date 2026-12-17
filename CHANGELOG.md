@@ -2,6 +2,13 @@
 
 [![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bausi2k)
 
+## [Unreleased] – Hixup hechelt und rennt
+
+- Alles gut: der Hund atmet ruhig und schaut sich alle paar Sekunden um
+- Warnung: schnelleres Atmen, vor dem Maul pulsiert ein Hecheln (`wind`)
+- Kritisch: der Hund springt schnell, hinter ihm entsteht Pfote für Pfote eine Spur
+- Alles nur bei aktiver App und ohne „Bewegung reduzieren“; sonst steht der Hund still, die Spur bleibt sichtbar
+
 ## [0.10.0] – Kennzahl-Kacheln mit Ampel und Füllstand
 
 ### Kacheln mit Füllstand
