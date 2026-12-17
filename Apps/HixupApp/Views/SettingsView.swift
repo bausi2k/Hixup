@@ -70,6 +70,10 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        // Das Fenster waechst mit dem Inhalt; ohne Scrollen blitzt beim Auf- und Zuklappen der Feineinstellung
+        // kein Rollbalken auf, waehrend die Hoehe nachzieht.
+        .scrollDisabled(true)
+        .scrollIndicators(.never)
         .fixedSize(horizontal: false, vertical: true)
     }
 
