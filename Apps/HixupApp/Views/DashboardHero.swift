@@ -203,7 +203,7 @@ private struct FigureTile: View {
                 GeometryReader { proxy in
                     Rectangle().fill(level.fillColor).frame(width: proxy.size.width * fill)
                 }
-                .animation(.easeOut(duration: 0.4), value: fill)
+                .animation(.smooth(duration: 1.2), value: fill)
             }
         }
         .background(.quaternary.opacity(0.4))
@@ -253,6 +253,8 @@ private struct ShareBar: View {
         }
         .frame(height: 6)
         .clipShape(Capsule())
+        // Live-Werte kommen jede Sekunde; gleitend statt springend.
+        .animation(.smooth(duration: 1.2), value: shares.map(\.fraction))
         .accessibilityHidden(true)
     }
 
