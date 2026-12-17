@@ -6,7 +6,9 @@
 
 ### Kennzahl-Kacheln mit Ampel
 
-- Der Wert steht rechts unten und größer (34 pt); Titel und Detailzeilen bleiben oben links
+- Der Wert steht rechts unten und größer (34 pt); die Kacheln sind flach, Details stehen links neben dem Wert
+- Leistung: dünner Balken mit den Anteilen von CPU, GPU, Neural Engine, RAM und Rest, darunter zwei kurze Zahlenzeilen; Netzteil und der Hinweis zu externen Bildschirmen stehen im Tooltip
+- Fix: *CPU gesamt* zeigte „–“, wenn der letzte Diagrammpunkt die erste Messung nach einem Neustart des Dienstes war; jede Kachel nimmt jetzt den neuesten vorhandenen Wert
 - Farbe nach Zustand: grau normal, orange über der Schwelle, rot bei anhaltendem Alarm (Speicher knapp oder Speicherdruck kritisch, Gesamt-CPU über Mindestdauer, kritischer Alarm im Zeitraum). Orange und Rot zeigen zusätzlich ein Warnsymbol, VoiceOver nennt den Zustand
 
 ### Leistungskachel springt nicht mehr

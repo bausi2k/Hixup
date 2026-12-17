@@ -90,6 +90,7 @@ struct DashboardHero: View {
     private func figures(_ history: History) -> some View {
         let latest = history.points.last
         let violations = status.status?.violations ?? []
+        let systemCPU = history.points.latestValue(\.systemCPUPercent)
         // Gleich hohe Kacheln: die Leistungskachel hat Zusatzzeilen, die anderen wachsen mit.
         return HStack(alignment: .top, spacing: 12) {
             FigureTile(
@@ -99,8 +100,8 @@ struct DashboardHero: View {
                 } ?? .normal
             )
             FigureTile(
-                title: L10n.tr("CPU gesamt"), value: latest.flatMap(\.systemCPUPercent).map(percent), symbol: "cpu",
-                level: latest?.systemCPUPercent.map {
+                title: L10n.tr("CPU gesamt"), value: systemCPU.map(percent), symbol: "cpu",
+                level: systemCPU.map {
                     FigureLevel.systemCPU(percent: $0, threshold: settings.systemCPUPercent, violations: violations)
                 } ?? .normal
             )
@@ -116,13 +117,16 @@ struct DashboardHero: View {
     /// Mit Telemetrie die gemessene Leistung des ganzen Macs samt Aufteilung, sonst die geschaetzte Energie der Apps.
     @ViewBuilder
     private func powerTile(_ latest: TrendPoint?) -> some View {
-        if let power = PowerTileValue.make(live: livePower, storedWatts: latest?.systemPowerWatts, storedParts: latest?.componentPower) {
+        if let power = PowerTileValue.make(
+            live: livePower, storedWatts: history?.points.latestValue(\.systemPowerWatts),
+            storedParts: history?.points.last { $0.componentPower != nil }?.componentPower
+        ) {
             FigureTile(
                 title: power.isLive ? L10n.tr("Leistung Mac · live") : L10n.tr("Leistung Mac"),
                 value: StatusPresentation.energyText(power.watts), symbol: "bolt", level: .normal,
-                details: powerDetails(power)
+                details: power.breakdownLines(), bar: power.barShares
             )
-            .help(L10n.tr("Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. Im Vordergrund jede Sekunde neu, gemittelt über 5 s; CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@", StatusPresentation.energyText(latest?.energyWatts ?? 0)))
+            .help(powerHelp(appsWatts: latest?.energyWatts ?? 0))
         } else {
             FigureTile(
                 title: L10n.tr("Energie der Apps"), value: latest.map { StatusPresentation.energyText($0.energyWatts) },
@@ -132,19 +136,18 @@ struct DashboardHero: View {
         }
     }
 
-    /// Aufteilung, dann der Hinweis, was nicht gemessen wird, und Netzteil bzw. Laden.
-    private func powerDetails(_ power: PowerTileValue) -> [String] {
-        var lines = [power.breakdownText()]
-        var note = L10n.tr("ohne externe Bildschirme")
-        if let source = PowerSourceInfo.current() {
-            if let charging = source.chargingWatts {
-                note += " · " + L10n.tr("Akku lädt mit %@", StatusPresentation.energyText(charging))
-            } else if let adapter = source.adapterWatts {
-                note += " · " + L10n.tr("Netzteil %d W", adapter)
+    /// Tooltip: was gemessen wird, dazu Netzteil bzw. Laden; haelt die Kachel selbst kompakt.
+    private func powerHelp(appsWatts: Double) -> String {
+        var source = ""
+        if let info = PowerSourceInfo.current() {
+            if let charging = info.chargingWatts {
+                source = " " + L10n.tr("Akku lädt mit %@", StatusPresentation.energyText(charging)) + "."
+            } else if let adapter = info.adapterWatts {
+                source = " " + L10n.tr("Netzteil %d W", adapter) + "."
             }
         }
-        lines.append(note)
-        return lines
+        return L10n.tr("Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. Im Vordergrund jede Sekunde neu, gemittelt über 5 s; CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@", StatusPresentation.energyText(appsWatts))
+            + source + " " + L10n.tr("Balken: CPU violett, GPU türkis, Neural Engine blau, RAM pink, Rest grau.")
     }
 
     private func percent(_ value: Double) -> String {
@@ -158,19 +161,25 @@ private struct FigureTile: View {
     let value: String?
     let symbol: String
     let level: FigureLevel
-    /// Kleine Zusatzzeilen unter dem Titel, z. B. die Aufteilung der Leistung.
+    /// Kurze Zeilen links neben dem Wert, z. B. die Aufteilung der Leistung.
     var details: [String] = []
+    /// Optionaler Mini-Balken unter dem Titel.
+    var bar: [(part: PowerTileValue.Part, fraction: Double)] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             Label(title, systemImage: symbol).font(.caption).foregroundStyle(.secondary)
-            ForEach(details, id: \.self) { line in
-                Text(line).font(.caption2).foregroundStyle(.secondary).monospacedDigit().fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 6)
+            if !bar.isEmpty { ShareBar(shares: bar) }
+            Spacer(minLength: 4)
             // Wert rechts unten, gross und nach Zustand gefaerbt; Orange und Rot tragen zusaetzlich ein Symbol,
-            // damit die Farbe nicht die einzige Information ist (HIG).
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            // damit die Farbe nicht die einzige Information ist (HIG). Details nutzen den Platz links daneben.
+            HStack(alignment: .lastTextBaseline, spacing: 6) {
+                VStack(alignment: .leading, spacing: 1) {
+                    ForEach(details, id: \.self) { line in
+                        Text(line).font(.caption2).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+                    }
+                }
+                .layoutPriority(-1)
                 Spacer(minLength: 0)
                 if let alertSymbol = level.symbolName {
                     Image(systemName: alertSymbol).font(.title3).foregroundStyle(level.color)
@@ -180,6 +189,7 @@ private struct FigureTile: View {
                     .monospacedDigit()
                     .foregroundStyle(level.color)
                     .contentTransition(.numericText())
+                    .fixedSize()
             }
         }
         .padding(12)
@@ -187,6 +197,34 @@ private struct FigureTile: View {
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .combine)
         .accessibilityValue(level.accessibilityText)
+    }
+}
+
+/// Duenner Balken mit den Anteilen von CPU, GPU, Neural Engine, RAM und Rest.
+private struct ShareBar: View {
+    let shares: [(part: PowerTileValue.Part, fraction: Double)]
+
+    var body: some View {
+        GeometryReader { proxy in
+            HStack(spacing: 0) {
+                ForEach(Array(shares.enumerated()), id: \.offset) { _, share in
+                    Rectangle().fill(color(share.part)).frame(width: proxy.size.width * share.fraction)
+                }
+            }
+        }
+        .frame(height: 6)
+        .clipShape(Capsule())
+        .accessibilityHidden(true)
+    }
+
+    private func color(_ part: PowerTileValue.Part) -> Color {
+        switch part {
+        case .cpu: .purple
+        case .gpu: .teal
+        case .neuralEngine: .blue
+        case .memory: .pink
+        case .rest: .gray.opacity(0.35)
+        }
     }
 }
 
