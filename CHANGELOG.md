@@ -2,7 +2,9 @@
 
 [![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bausi2k)
 
-## [Unreleased] – Ruhige Einstellungen
+## [Unreleased] – Ruhige Einstellungen, Hund spitzt die Ohren
+
+- Warnung: der wachsame Hund spitzt alle 5 s für 1 s die Ohren (neues Symbol `hixup.dog.alert.ears` mit Ebene „Ohr“), statt als Ganzes zu wackeln; wie im Design vorgesehen
 
 - Beim Auf- und Zuklappen der Feineinstellung blitzt in den Einstellungen kein Rollbalken mehr auf; das Fenster wächst mit dem Inhalt
 - Das Einstellungsfenster wächst im Takt der Klapp-Animation nach unten, statt kurz leere Flächen zu zeigen

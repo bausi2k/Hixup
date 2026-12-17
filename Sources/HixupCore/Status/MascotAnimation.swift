@@ -20,6 +20,20 @@ public enum MascotPose: Sendable, Equatable {
     public static let gallopPhaseCount = 4
     public static let gallopFrameInterval = 0.18
 
+    /// Wachsam: im Takt von 0,5 s; 8 Takte (4 s) Ohren unten, dann 2 Takte (1 s) gespitzt.
+    public static let alertFrameInterval = 0.5
+    static let alertCycleTicks = 10
+    static let alertEarsUpTicks = 2
+
+    /// Takt der Bildwechsel; nil fuer die Haltung, die still bleibt.
+    public var frameInterval: Double? {
+        switch self {
+        case .sitting: nil
+        case .alert: Self.alertFrameInterval
+        case .running: Self.gallopFrameInterval
+        }
+    }
+
     public static func `for`(_ level: HealthLevel) -> MascotPose {
         switch level {
         case .warning: .alert
@@ -28,13 +42,14 @@ public enum MascotPose: Sendable, Equatable {
         }
     }
 
-    /// Symbolname für den Takt `tick`; nur der Galopp wechselt mit dem Takt die Phase.
+    /// Symbolname für den Takt `tick`: der Galopp wechselt die Phase, der wachsame Hund spitzt periodisch die Ohren.
     public func symbolName(tick: Int) -> String {
         switch self {
         case .sitting:
             return "hixup.dog.sit"
         case .alert:
-            return "hixup.dog.alert"
+            let step = ((tick % Self.alertCycleTicks) + Self.alertCycleTicks) % Self.alertCycleTicks
+            return step >= Self.alertCycleTicks - Self.alertEarsUpTicks ? "hixup.dog.alert.ears" : "hixup.dog.alert"
         case .running:
             let phase = ((tick % Self.gallopPhaseCount) + Self.gallopPhaseCount) % Self.gallopPhaseCount
             return "hixup.dog.run.\(phase + 1)"

@@ -20,7 +20,7 @@ import Testing
 
     @Test func posesUseTheCustomSymbols() {
         #expect(MascotPose.sitting.symbolName(tick: 0) == "hixup.dog.sit")
-        #expect(MascotPose.alert.symbolName(tick: 7) == "hixup.dog.alert")
+        #expect(MascotPose.alert.symbolName(tick: 0) == "hixup.dog.alert")
         #expect(MascotPose.running.symbolName(tick: 0) == "hixup.dog.run.1")
     }
 
@@ -36,5 +36,19 @@ import Testing
 
     @Test func oneStrideTakesSeventyTwoHundredths() {
         #expect(MascotPose.gallopFrameInterval * Double(MascotPose.gallopPhaseCount) == 0.72)
+    }
+
+    @Test func theAlertDogPricksItsEarsForOneSecondEveryFive() {
+        // Takt 0,5 s: 8 Takte (4 s) Ohren unten, dann 2 Takte (1 s) Ohren oben.
+        let names = (0..<12).map { MascotPose.alert.symbolName(tick: $0) }
+        #expect(names == Array(repeating: "hixup.dog.alert", count: 8)
+            + ["hixup.dog.alert.ears", "hixup.dog.alert.ears", "hixup.dog.alert", "hixup.dog.alert"])
+        #expect(MascotPose.alert.symbolName(tick: -1) == "hixup.dog.alert.ears")
+    }
+
+    @Test func onlyMovingPosesHaveAFrameInterval() {
+        #expect(MascotPose.sitting.frameInterval == nil)
+        #expect(MascotPose.alert.frameInterval == 0.5)
+        #expect(MascotPose.running.frameInterval == MascotPose.gallopFrameInterval)
     }
 }
