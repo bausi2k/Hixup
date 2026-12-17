@@ -172,24 +172,21 @@ private struct FigureTile: View {
             if !bar.isEmpty { ShareBar(shares: bar) }
             Spacer(minLength: 4)
             // Wert rechts unten, gross und nach Zustand gefaerbt; Orange und Rot tragen zusaetzlich ein Symbol,
-            // damit die Farbe nicht die einzige Information ist (HIG). Details nutzen den Platz links daneben.
-            HStack(alignment: .lastTextBaseline, spacing: 6) {
-                VStack(alignment: .leading, spacing: 1) {
-                    ForEach(details, id: \.self) { line in
-                        Text(line).font(.caption2).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+            // damit die Farbe nicht die einzige Information ist (HIG). Details stehen links neben dem Wert; ist das
+            // Fenster dafuer zu schmal, ruecken sie ueber den Wert, statt abgeschnitten zu werden.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .lastTextBaseline, spacing: 8) {
+                    detailLines
+                    Spacer(minLength: 0)
+                    valueLabel
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    detailLines
+                    HStack {
+                        Spacer(minLength: 0)
+                        valueLabel
                     }
                 }
-                .layoutPriority(-1)
-                Spacer(minLength: 0)
-                if let alertSymbol = level.symbolName {
-                    Image(systemName: alertSymbol).font(.title3).foregroundStyle(level.color)
-                }
-                Text(value ?? "–")
-                    .font(.system(size: 34, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(level.color)
-                    .contentTransition(.numericText())
-                    .fixedSize()
             }
         }
         .padding(12)
@@ -197,6 +194,32 @@ private struct FigureTile: View {
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .combine)
         .accessibilityValue(level.accessibilityText)
+    }
+
+    @ViewBuilder
+    private var detailLines: some View {
+        if !details.isEmpty {
+            VStack(alignment: .leading, spacing: 1) {
+                ForEach(details, id: \.self) { line in
+                    Text(line).font(.caption2).foregroundStyle(.secondary).monospacedDigit().fixedSize()
+                }
+            }
+        }
+    }
+
+    private var valueLabel: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if let alertSymbol = level.symbolName {
+                Image(systemName: alertSymbol).font(.title3).foregroundStyle(level.color)
+            }
+            Text(value ?? "–")
+                .font(.system(size: 34, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(level.color)
+                .contentTransition(.numericText())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
     }
 }
 
