@@ -77,7 +77,7 @@ struct DashboardHero: View {
         .help(StatusPresentation.mood(for: status.level))
     }
 
-    /// Eigene Symbole im Asset-Katalog: sitzt (ok), steht wachsam (Warnung), galoppiert (kritisch).
+    /// Eigene Symbole im Asset-Katalog: sitzt still (ok), steht wachsam (Warnung), galoppiert (kritisch).
     /// Ohne aktive App oder bei "Bewegung reduzieren" steht der Hund still; die Haltung zeigt den Zustand weiter an.
     @ViewBuilder
     private var dog: some View {
@@ -85,7 +85,6 @@ struct DashboardHero: View {
         switch pose {
         case .sitting:
             Image(pose.symbolName(tick: 0))
-                .symbolEffect(.breathe.pulse, options: .repeating, isActive: isAnimated && status.level == .ok)
                 .opacity(status.level == .unknown ? 0.4 : 1)
         case .alert:
             Image(pose.symbolName(tick: 0))
