@@ -110,7 +110,7 @@ private func counters(cpu: Int64, gpuNanojoules: Int64, ane: Int64, dram: Int64)
             snapshot(0, watts: 4.3, parts: nil),
             snapshot(5, watts: 12.5, parts: parts)
         ])
-        #expect(lines == ["Leistung Mac: bis 12,5 W (CPU 6,2 W · GPU 1,1 W · RAM 0,7 W · Rest 4,5 W)"])
+        #expect(lines == ["Leistung Mac: bis 12,5 W (CPU 6,2 · GPU 1,1 · RAM 0,7 · Rest 4,5 W)"])
     }
 
     @Test func withoutMeasurementThereIsNoPowerLine() {
