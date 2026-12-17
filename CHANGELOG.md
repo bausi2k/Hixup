@@ -5,7 +5,7 @@
 ## [Unreleased] – Hixup sitzt, steht und galoppiert
 
 - Eigene Hunde-Symbole im Asset-Katalog statt `dog.fill`: sechs SF Symbols (`hixup.dog.sit`, `hixup.dog.alert`, `hixup.dog.run.1` … `.4`), in Ebenen aufgeteilt
-- Alles gut: der Hund sitzt und atmet ruhig; ohne Daten sitzt er blass
+- Alles gut: der Hund sitzt still, ohne Pulsieren; ohne Daten sitzt er blass
 - Warnung: der Hund steht wachsam, alle 4 s bewegen sich Rute und Beine
 - Kritisch: der Hund galoppiert in vier Phasen (ein Sprung 0,72 s), mit heraushängender Zunge als zweiter Farbe
 - Die Begleiter aus dem vorigen Stand (Hecheln, Pfotenspur) entfallen; die Haltung zeigt den Zustand selbst
