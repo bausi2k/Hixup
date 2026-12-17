@@ -11,6 +11,8 @@ public struct Snapshot: Codable, Equatable, Sendable {
     public let memoryPressure: MemoryPressureLevel?
     /// Leistungsaufnahme des ganzen Macs in Watt; `nil` ohne Telemetrie (z. B. Desktop-Mac) und in alten Snapshots.
     public let systemPowerWatts: Double?
+    /// Leistung von CPU, GPU, Neural Engine und RAM; `nil` ohne IOReport, bei der ersten Messung und in alten Snapshots.
+    public let componentPower: ComponentPower?
     /// Pageins und Pageouts pro Sekunde; `nil` bei der ersten Messung und in alten Snapshots.
     public let paging: PagingSample?
     /// Belegter Swap in Bytes; `nil` in alten Snapshots.
@@ -19,8 +21,9 @@ public struct Snapshot: Codable, Equatable, Sendable {
     public init(
         timestamp: Date, memory: MemorySample, processes: [ProcessSample], systemCPUPercent: Double? = nil,
         memoryPressure: MemoryPressureLevel? = nil, systemPowerWatts: Double? = nil,
-        paging: PagingSample? = nil, swapUsedBytes: UInt64? = nil
+        componentPower: ComponentPower? = nil, paging: PagingSample? = nil, swapUsedBytes: UInt64? = nil
     ) {
+        self.componentPower = componentPower
         self.paging = paging
         self.swapUsedBytes = swapUsedBytes
         self.systemPowerWatts = systemPowerWatts

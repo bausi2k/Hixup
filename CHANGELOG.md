@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### Leistung aufgeteilt
+
+- Die Kachel *Leistung Mac* zeigt darunter die Aufteilung auf CPU, GPU, RAM (und die Neural Engine, wenn sie arbeitet) sowie den Rest für Bildschirm, SSD und Anschlüsse
+- Hinweis unter dem Wert: externe Bildschirme zählen nicht mit; dazu Netzteil-Nennleistung oder die Ladeleistung des Akkus
+- Der Marker-Bericht hat einen Block *Leistung* mit der höchsten Leistung im Fenster und ihrer Aufteilung
+- Quelle der Aufteilung ist Apples Energiemodell (IOReport, ohne Root); fehlt es, bleibt es bei der Gesamtleistung
+
 ### Ursachenanalyse P1: Diagnoseberichte, Eigenlast, Anonymisierung
 
 - Tiefenmessung am Marker: Diagnoseberichte von macOS (Hänger, Stocken, Absturz, Speicher-Notabschaltung, CPU-, Aufweck-, Schreib- und Ressourcenberichte) von 5 min vor dem Marker bis zum Ende der Messung; gespeichert werden nur App, Art und Zeit. Interne Telemetrie (Analytics, SFA, proactive_event_tracker) wird ignoriert

@@ -27,6 +27,7 @@ public struct SystemSnapshotSampler: SnapshotSampling {
     private let processes: ProcessCollector
     private let cpu: SystemCPUCollector
     private let power: SystemPowerCollector
+    private let componentPower: ComponentPowerCollector
     private let paging: PagingCollector
     private let pressure: @Sendable () -> MemoryPressureLevel
     private let swapUsed: @Sendable () -> UInt64
@@ -36,6 +37,7 @@ public struct SystemSnapshotSampler: SnapshotSampling {
         processes: ProcessCollector = ProcessCollector(),
         cpu: SystemCPUCollector = SystemCPUCollector(),
         power: SystemPowerCollector = SystemPowerCollector(),
+        componentPower: ComponentPowerCollector = ComponentPowerCollector(),
         paging: PagingCollector = PagingCollector(),
         pressure: @escaping @Sendable () -> MemoryPressureLevel = { SystemDetailProvider().memoryPressure() },
         swapUsed: @escaping @Sendable () -> UInt64 = { SystemDetailProvider().swapUsage().used }
@@ -46,6 +48,7 @@ public struct SystemSnapshotSampler: SnapshotSampling {
         self.memory = memory
         self.cpu = cpu
         self.power = power
+        self.componentPower = componentPower
         self.processes = processes
     }
 
@@ -61,6 +64,7 @@ public struct SystemSnapshotSampler: SnapshotSampling {
             systemCPUPercent: try cpu.collect(),
             memoryPressure: pressure(),
             systemPowerWatts: power.collect(),
+            componentPower: componentPower.collect(at: date),
             paging: try paging.collect(at: date),
             swapUsedBytes: swapUsed()
         )

@@ -35,7 +35,7 @@ public final class SQLiteSnapshotStore: SnapshotStore, @unchecked Sendable {
             while sqlite3_step(statement) == SQLITE_ROW { names.insert(String(cString: sqlite3_column_text(statement, 1))) }
             return names
         }
-        for column in ["load", "avail", "cpu_sum", "energy_sum", "sys_cpu", "sys_power"] where !existing.contains(column) {
+        for column in ["load", "avail", "cpu_sum", "energy_sum", "sys_cpu", "sys_power", "pw_cpu", "pw_gpu", "pw_ane", "pw_dram"] where !existing.contains(column) {
             try database.execute("ALTER TABLE snapshots ADD COLUMN \(column) REAL;")
         }
     }
@@ -56,7 +56,7 @@ public final class SQLiteSnapshotStore: SnapshotStore, @unchecked Sendable {
         }
 
         try database.withStatement(
-            "INSERT INTO snapshots (timestamp, payload, load, avail, cpu_sum, energy_sum, sys_cpu, sys_power) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+            "INSERT INTO snapshots (timestamp, payload, load, avail, cpu_sum, energy_sum, sys_cpu, sys_power, pw_cpu, pw_gpu, pw_ane, pw_dram) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
         ) { statement in
             let point = TrendPoint(snapshot: snapshot)
             sqlite3_bind_double(statement, 1, snapshot.timestamp.timeIntervalSince1970)
@@ -67,6 +67,10 @@ public final class SQLiteSnapshotStore: SnapshotStore, @unchecked Sendable {
             sqlite3_bind_double(statement, 6, point.energyWatts)
             if let systemCPU = point.systemCPUPercent { sqlite3_bind_double(statement, 7, systemCPU) } else { sqlite3_bind_null(statement, 7) }
             if let power = point.systemPowerWatts { sqlite3_bind_double(statement, 8, power) } else { sqlite3_bind_null(statement, 8) }
+            let parts = point.componentPower.map { [$0.cpuWatts, $0.gpuWatts, $0.neuralEngineWatts, $0.memoryWatts] }
+            for index in 0..<4 {
+                if let parts { sqlite3_bind_double(statement, Int32(9 + index), parts[index]) } else { sqlite3_bind_null(statement, Int32(9 + index)) }
+            }
             try database.step(statement, expecting: SQLITE_DONE)
         }
     }
@@ -137,7 +141,7 @@ public final class SQLiteSnapshotStore: SnapshotStore, @unchecked Sendable {
         let grouped = try count(from: start, to: end) > limit
         let bucketSeconds = max(end.timeIntervalSince(start) / Double(limit), 0.001)
         let sql = """
-            SELECT timestamp, avail, cpu_sum, energy_sum, sys_cpu, CASE WHEN avail IS NULL THEN payload END, MAX(COALESCE(load, 0)), sys_power
+            SELECT timestamp, avail, cpu_sum, energy_sum, sys_cpu, CASE WHEN avail IS NULL THEN payload END, MAX(COALESCE(load, 0)), sys_power, pw_cpu, pw_gpu, pw_ane, pw_dram
             FROM snapshots WHERE timestamp >= ? AND timestamp <= ?
             \(grouped ? "GROUP BY CAST((timestamp - ?) / ? AS INTEGER)" : "GROUP BY id")
             ORDER BY timestamp ASC
@@ -160,7 +164,11 @@ public final class SQLiteSnapshotStore: SnapshotStore, @unchecked Sendable {
                         cpuPercent: sqlite3_column_double(statement, 2),
                         energyWatts: sqlite3_column_double(statement, 3),
                         systemCPUPercent: systemCPU,
-                        systemPowerWatts: sqlite3_column_type(statement, 7) == SQLITE_NULL ? nil : sqlite3_column_double(statement, 7)
+                        systemPowerWatts: sqlite3_column_type(statement, 7) == SQLITE_NULL ? nil : sqlite3_column_double(statement, 7),
+                        componentPower: sqlite3_column_type(statement, 8) == SQLITE_NULL ? nil : ComponentPower(
+                            cpuWatts: sqlite3_column_double(statement, 8), gpuWatts: sqlite3_column_double(statement, 9),
+                            neuralEngineWatts: sqlite3_column_double(statement, 10), memoryWatts: sqlite3_column_double(statement, 11)
+                        )
                     ))
                 } else if let data = SQLiteDatabase.decodeBlob(from: statement, column: 5) {
                     result.append(TrendPoint(snapshot: try decoder.decode(Snapshot.self, from: data)))

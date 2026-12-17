@@ -230,7 +230,6 @@
 "Leistung Mac gesamt" = "Mac power (total)";
 "Apps (geschätzt)" = "Apps (estimated)";
 "Leistung Mac" = "Mac power";
-"Gemessene Leistungsaufnahme des ganzen Macs inklusive Display. Davon die Apps (geschätzt): %@" = "Measured power draw of the whole Mac including the display. Apps (estimated): %@";
 
 /* Speicher: Auslagerung und Footprint */
 "Pageins bis %@/s" = "page-ins up to %@/s";
@@ -294,3 +293,12 @@
 "Im Fenster: %@" = "in the window: %@";
 "Diagnoseberichte (5 Min.): %@" = "Diagnostic reports (5 min): %@";
 "Eigenlast der Tiefenmessung: %@ s, CPU %@ s" = "Hixup's own cost of the deep measurement: %@ s, CPU %@ s";
+
+/* Leistungsaufteilung */
+"Rest" = "other";
+"Leistung Mac: bis %@" = "Mac power: up to %@";
+"### Leistung" = "### Power";
+"Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@" = "Measured at the Mac itself: chip, memory, SSD, built-in display and ports. External displays and devices with their own power supply are not included. CPU, GPU and memory are estimates by macOS. Of this, apps (estimated): %@";
+"ohne externe Bildschirme" = "without external displays";
+"Akku lädt mit %@" = "battery charging at %@";
+"Netzteil %d W" = "%d W adapter";
