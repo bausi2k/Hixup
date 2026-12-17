@@ -61,6 +61,7 @@ struct DashboardHero: View {
                 .font(.system(size: 40))
                 .foregroundStyle(status.level.color)
                 .frame(width: 64, height: 56)
+                .overlay(alignment: .trailing) { companion }
             Image(systemName: "dot.radiowaves.right")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(.blue)
@@ -73,15 +74,51 @@ struct DashboardHero: View {
         .help(StatusPresentation.mood(for: status.level))
     }
 
-    /// Doesen, Ohren spitzen, anschlagen: die Animation folgt dem Gesamtstatus. Im Hintergrund und mit
-    /// "Bewegung reduzieren" steht der Hund still; die Farbe zeigt den Zustand weiter an.
+    /// Doesen und umschauen, hecheln, rennen: die Animation folgt dem Gesamtstatus. Im Hintergrund und mit
+    /// "Bewegung reduzieren" steht der Hund still; Farbe und Begleitsymbol zeigen den Zustand weiter an.
     @ViewBuilder
     private var dog: some View {
         switch status.level {
-        case .ok: Image(systemName: "dog.fill").symbolEffect(.breathe.pulse, options: .repeating, isActive: isAnimated)
-        case .warning: Image(systemName: "dog.fill").symbolEffect(.wiggle, options: .repeat(.periodic(delay: 2)), isActive: isAnimated)
-        case .critical: Image(systemName: "dog.fill").symbolEffect(.bounce, options: .repeat(.periodic(delay: 0.6)), isActive: isAnimated)
+        case .ok:
+            Image(systemName: "dog.fill")
+                .symbolEffect(.breathe.pulse, options: .repeating, isActive: isAnimated)
+                .symbolEffect(.wiggle.left, options: .repeat(.periodic(delay: 6)), isActive: isAnimated)
+        case .warning: Image(systemName: "dog.fill").symbolEffect(.breathe.pulse, options: .repeating.speed(2), isActive: isAnimated)
+        case .critical: Image(systemName: "dog.fill").symbolEffect(.bounce.up, options: .repeat(.periodic(delay: 0.3)), isActive: isAnimated)
         case .unknown: Image(systemName: "dog")
+        }
+    }
+
+    /// Hecheln vor dem Maul (der Hund schaut nach rechts) oder eine Pfotenspur hinter ihm.
+    @ViewBuilder
+    private var companion: some View {
+        switch MascotCompanion.for(status.level) {
+        case .none:
+            EmptyView()
+        case .panting:
+            Image(systemName: "wind")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(status.level.color)
+                .symbolEffect(.variableColor.iterative, options: .repeating, isActive: isAnimated)
+                .offset(x: 12, y: -6)
+                .accessibilityHidden(true)
+        case .running:
+            // Laeuft nur bei aktiver App; pausiert sonst und zeigt dann die volle Spur.
+            TimelineView(.animation(minimumInterval: 0.25, paused: !isAnimated)) { context in
+                let tick = Int(context.date.timeIntervalSinceReferenceDate / 0.25)
+                let visible = isAnimated ? MascotCompanion.visiblePawprints(tick: tick) : MascotCompanion.pawprintCount
+                HStack(spacing: 2) {
+                    ForEach(0..<MascotCompanion.pawprintCount, id: \.self) { index in
+                        Image(systemName: "pawprint.fill")
+                            .font(.system(size: 8))
+                            .rotationEffect(.degrees(90))
+                            .opacity(MascotCompanion.pawprintCount - index <= visible ? 0.8 : 0)
+                    }
+                }
+            }
+            .foregroundStyle(status.level.color)
+            .offset(x: -58, y: 22)
+            .accessibilityHidden(true)
         }
     }
 
