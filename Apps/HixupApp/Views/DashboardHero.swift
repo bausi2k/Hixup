@@ -89,20 +89,25 @@ struct DashboardHero: View {
 
     private func figures(_ history: History) -> some View {
         let latest = history.points.last
+        let violations = status.status?.violations ?? []
         // Gleich hohe Kacheln: die Leistungskachel hat Zusatzzeilen, die anderen wachsen mit.
         return HStack(alignment: .top, spacing: 12) {
             FigureTile(
-                title: L10n.tr("Freier Speicher"), value: latest.map { percent($0.availableMemoryPercent) },
-                symbol: "memorychip", isBeyond: latest.map { $0.availableMemoryPercent < settings.memoryLowPercent } ?? false
+                title: L10n.tr("Freier Speicher"), value: latest.map { percent($0.availableMemoryPercent) }, symbol: "memorychip",
+                level: latest.map {
+                    FigureLevel.freeMemory(percent: $0.availableMemoryPercent, threshold: settings.memoryLowPercent, violations: violations)
+                } ?? .normal
             )
             FigureTile(
-                title: L10n.tr("CPU gesamt"), value: latest.flatMap(\.systemCPUPercent).map(percent),
-                symbol: "cpu", isBeyond: latest?.systemCPUPercent.map { $0 > settings.systemCPUPercent } ?? false
+                title: L10n.tr("CPU gesamt"), value: latest.flatMap(\.systemCPUPercent).map(percent), symbol: "cpu",
+                level: latest?.systemCPUPercent.map {
+                    FigureLevel.systemCPU(percent: $0, threshold: settings.systemCPUPercent, violations: violations)
+                } ?? .normal
             )
             powerTile(latest)
             FigureTile(
-                title: L10n.tr("Alarme im Zeitraum"), value: "\(history.alerts.count)",
-                symbol: "bell", isBeyond: !history.alerts.isEmpty
+                title: L10n.tr("Alarme im Zeitraum"), value: "\(history.alerts.count)", symbol: "bell",
+                level: FigureLevel.alerts(history.alerts)
             )
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -114,14 +119,14 @@ struct DashboardHero: View {
         if let power = PowerTileValue.make(live: livePower, storedWatts: latest?.systemPowerWatts, storedParts: latest?.componentPower) {
             FigureTile(
                 title: power.isLive ? L10n.tr("Leistung Mac · live") : L10n.tr("Leistung Mac"),
-                value: StatusPresentation.energyText(power.watts), symbol: "bolt", isBeyond: false,
+                value: StatusPresentation.energyText(power.watts), symbol: "bolt", level: .normal,
                 details: powerDetails(power)
             )
             .help(L10n.tr("Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. Im Vordergrund jede Sekunde neu, gemittelt über 5 s; CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@", StatusPresentation.energyText(latest?.energyWatts ?? 0)))
         } else {
             FigureTile(
                 title: L10n.tr("Energie der Apps"), value: latest.map { StatusPresentation.energyText($0.energyWatts) },
-                symbol: "bolt", isBeyond: false
+                symbol: "bolt", level: .normal
             )
             .help(L10n.tr("Summe der vom System geschätzten Energie der erfassten Apps (CPU). Display, Grafik und das restliche System fehlen; der Mac braucht insgesamt deutlich mehr."))
         }
@@ -152,25 +157,61 @@ private struct FigureTile: View {
     let title: String
     let value: String?
     let symbol: String
-    let isBeyond: Bool
-    /// Kleine Zusatzzeilen unter dem Wert, z. B. die Aufteilung der Leistung.
+    let level: FigureLevel
+    /// Kleine Zusatzzeilen unter dem Titel, z. B. die Aufteilung der Leistung.
     var details: [String] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label(title, systemImage: symbol).font(.caption).foregroundStyle(.secondary)
-            Text(value ?? "–")
-                .font(.system(size: 26, weight: .semibold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(isBeyond ? Color.orange : Color.primary)
-                .contentTransition(.numericText())
             ForEach(details, id: \.self) { line in
                 Text(line).font(.caption2).foregroundStyle(.secondary).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 6)
+            // Wert rechts unten, gross und nach Zustand gefaerbt; Orange und Rot tragen zusaetzlich ein Symbol,
+            // damit die Farbe nicht die einzige Information ist (HIG).
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Spacer(minLength: 0)
+                if let alertSymbol = level.symbolName {
+                    Image(systemName: alertSymbol).font(.title3).foregroundStyle(level.color)
+                }
+                Text(value ?? "–")
+                    .font(.system(size: 34, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(level.color)
+                    .contentTransition(.numericText())
             }
         }
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .combine)
+        .accessibilityValue(level.accessibilityText)
+    }
+}
+
+private extension FigureLevel {
+    var color: Color {
+        switch self {
+        case .normal: .secondary
+        case .warning: .orange
+        case .critical: .red
+        }
+    }
+
+    var symbolName: String? {
+        switch self {
+        case .normal: nil
+        case .warning: "exclamationmark.triangle.fill"
+        case .critical: "exclamationmark.octagon.fill"
+        }
+    }
+
+    var accessibilityText: String {
+        switch self {
+        case .normal: L10n.tr("normal")
+        case .warning: L10n.tr("über der Schwelle")
+        case .critical: L10n.tr("Alarm")
+        }
     }
 }

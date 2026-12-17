@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Kennzahl-Kacheln mit Ampel
+
+- Der Wert steht rechts unten und größer (34 pt); Titel und Detailzeilen bleiben oben links
+- Farbe nach Zustand: grau normal, orange über der Schwelle, rot bei anhaltendem Alarm (Speicher knapp oder Speicherdruck kritisch, Gesamt-CPU über Mindestdauer, kritischer Alarm im Zeitraum). Orange und Rot zeigen zusätzlich ein Warnsymbol, VoiceOver nennt den Zustand
+
 ### Leistungskachel springt nicht mehr
 
 - Startet die Live-Messung neu, zeigt die Kachel in den ersten Sekunden die Aufteilung des Dienstes; die Zeile ist immer reserviert (notfalls mit Platzhaltern), damit die Kachel ihre Höhe behält
