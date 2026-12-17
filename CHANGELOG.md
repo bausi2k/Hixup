@@ -2,12 +2,12 @@
 
 [![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bausi2k)
 
-## [Unreleased] – Kacheln mit Füllstand
+## [0.10.0] – Kennzahl-Kacheln mit Ampel und Füllstand
 
-- Die Kennzahl-Kacheln füllen sich dezent von links nach ihrem Wert, in der Zustandsfarbe (grau, orange, rot)
+### Kacheln mit Füllstand
+
+- Die Kennzahl-Kacheln füllen sich dezent von links nach ihrem Wert, in der Zustandsfarbe (grau, orange, rot); Füllung und Mini-Balken gleiten statt zu springen
 - Freier Speicher und CPU nach Prozent; Leistung relativ zum Netzteil, am Akku relativ zum Höchstwert im Zeitraum; Alarme ohne Füllung
-
-## [Unreleased]
 
 ### Kennzahl-Kacheln mit Ampel
 
