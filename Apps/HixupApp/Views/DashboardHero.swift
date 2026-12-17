@@ -95,17 +95,18 @@ struct DashboardHero: View {
         return HStack(alignment: .top, spacing: 12) {
             FigureTile(
                 title: L10n.tr("Freier Speicher"), value: latest.map { percent($0.availableMemoryPercent) }, symbol: "memorychip",
+                fill: FigureFill.percent(latest?.availableMemoryPercent),
                 level: latest.map {
                     FigureLevel.freeMemory(percent: $0.availableMemoryPercent, threshold: settings.memoryLowPercent, violations: violations)
                 } ?? .normal
             )
             FigureTile(
-                title: L10n.tr("CPU gesamt"), value: systemCPU.map(percent), symbol: "cpu",
+                title: L10n.tr("CPU gesamt"), value: systemCPU.map(percent), symbol: "cpu", fill: FigureFill.percent(systemCPU),
                 level: systemCPU.map {
                     FigureLevel.systemCPU(percent: $0, threshold: settings.systemCPUPercent, violations: violations)
                 } ?? .normal
             )
-            powerTile(latest)
+            powerTile(latest, rangeMaxWatts: history.points.compactMap(\.systemPowerWatts).max())
             FigureTile(
                 title: L10n.tr("Alarme im Zeitraum"), value: "\(history.alerts.count)", symbol: "bell",
                 level: FigureLevel.alerts(history.alerts)
@@ -116,14 +117,16 @@ struct DashboardHero: View {
 
     /// Mit Telemetrie die gemessene Leistung des ganzen Macs samt Aufteilung, sonst die geschaetzte Energie der Apps.
     @ViewBuilder
-    private func powerTile(_ latest: TrendPoint?) -> some View {
+    private func powerTile(_ latest: TrendPoint?, rangeMaxWatts: Double?) -> some View {
         if let power = PowerTileValue.make(
             live: livePower, storedWatts: history?.points.latestValue(\.systemPowerWatts),
             storedParts: history?.points.last { $0.componentPower != nil }?.componentPower
         ) {
             FigureTile(
                 title: power.isLive ? L10n.tr("Leistung Mac · live") : L10n.tr("Leistung Mac"),
-                value: StatusPresentation.energyText(power.watts), symbol: "bolt", level: .normal,
+                value: StatusPresentation.energyText(power.watts), symbol: "bolt",
+                fill: FigureFill.power(watts: power.watts, adapterWatts: PowerSourceInfo.current()?.adapterWatts, rangeMaxWatts: rangeMaxWatts),
+                level: .normal,
                 details: power.breakdownLines(), bar: power.barShares
             )
             .help(powerHelp(appsWatts: latest?.energyWatts ?? 0))
@@ -147,7 +150,8 @@ struct DashboardHero: View {
             }
         }
         return L10n.tr("Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. Im Vordergrund jede Sekunde neu, gemittelt über 5 s; CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@", StatusPresentation.energyText(appsWatts))
-            + source + " " + L10n.tr("Balken: CPU violett, GPU türkis, Neural Engine blau, RAM pink, Rest grau.")
+            + source + " " + L10n.tr("Balken: CPU violett, GPU türkis, Neural Engine blau, RAM pink, Rest grau.") + " "
+            + L10n.tr("Füllung: Anteil am Netzteil, am Akku am Höchstwert im Zeitraum.")
     }
 
     private func percent(_ value: Double) -> String {
@@ -160,6 +164,8 @@ private struct FigureTile: View {
     let title: String
     let value: String?
     let symbol: String
+    /// Fuellstand 0...1 von links, in der Zustandsfarbe; nil ohne Fuellung.
+    var fill: Double? = nil
     let level: FigureLevel
     /// Kurze Zeilen links neben dem Wert, z. B. die Aufteilung der Leistung.
     var details: [String] = []
@@ -191,7 +197,17 @@ private struct FigureTile: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
+        .background(alignment: .leading) {
+            if let fill {
+                // Dezent, damit Wert und Details auf der Fuellung lesbar bleiben.
+                GeometryReader { proxy in
+                    Rectangle().fill(level.fillColor).frame(width: proxy.size.width * fill)
+                }
+                .animation(.easeOut(duration: 0.4), value: fill)
+            }
+        }
+        .background(.quaternary.opacity(0.4))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .combine)
         .accessibilityValue(level.accessibilityText)
     }
@@ -252,6 +268,14 @@ private struct ShareBar: View {
 }
 
 private extension FigureLevel {
+    var fillColor: Color {
+        switch self {
+        case .normal: .gray.opacity(0.15)
+        case .warning: .orange.opacity(0.18)
+        case .critical: .red.opacity(0.18)
+        }
+    }
+
     var color: Color {
         switch self {
         case .normal: .secondary

@@ -28,3 +28,18 @@ public enum FigureLevel: Sendable, Equatable {
         return alerts.isEmpty ? .normal : .warning
     }
 }
+
+/// Fuellstand einer Kennzahl-Kachel (0...1); nil heisst keine Fuellung.
+public enum FigureFill {
+    /// Prozentwerte fuellen nach ihrem Anteil.
+    public static func percent(_ value: Double?) -> Double? {
+        value.map { min(max($0 / 100, 0), 1) }
+    }
+
+    /// Leistung relativ zum Netzteil; am Akku relativ zum Maximum im gewaehlten Zeitraum.
+    public static func power(watts: Double, adapterWatts: Int?, rangeMaxWatts: Double?) -> Double? {
+        let scale = adapterWatts.map(Double.init) ?? rangeMaxWatts
+        guard let scale, scale > 0 else { return nil }
+        return min(max(watts / scale, 0), 1)
+    }
+}

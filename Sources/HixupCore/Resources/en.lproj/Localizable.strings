@@ -304,3 +304,4 @@
 "Leistung Mac · live" = "Mac power · live";
 "über der Schwelle" = "above threshold";
 "Balken: CPU violett, GPU türkis, Neural Engine blau, RAM pink, Rest grau." = "Bar: CPU purple, GPU teal, Neural Engine blue, memory pink, rest grey.";
+"Füllung: Anteil am Netzteil, am Akku am Höchstwert im Zeitraum." = "Fill: share of the power adapter; on battery, of the highest value in the range.";
