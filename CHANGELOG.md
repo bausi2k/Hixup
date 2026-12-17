@@ -5,6 +5,7 @@
 ## [Unreleased] – Ruhige Einstellungen
 
 - Beim Auf- und Zuklappen der Feineinstellung blitzt in den Einstellungen kein Rollbalken mehr auf; das Fenster wächst mit dem Inhalt
+- Das Einstellungsfenster wächst im Takt der Klapp-Animation nach unten, statt kurz leere Flächen zu zeigen
 
 ## [0.11.0] – Eigene Hunde und ruhigere Leistungs-Kachel
 
