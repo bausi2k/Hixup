@@ -37,6 +37,14 @@ public struct TrendPoint: Equatable, Sendable {
     }
 }
 
+extension Array where Element == TrendPoint {
+    /// Neuester vorhandener Wert. Der letzte Diagrammpunkt kann ohne Wert sein (erste Messung nach einem
+    /// Neustart des Dienstes, die in einem ausgeduennten Abschnitt die hoechste Last hatte).
+    public func latestValue(_ value: KeyPath<TrendPoint, Double?>) -> Double? {
+        last { $0[keyPath: value] != nil }?[keyPath: value]
+    }
+}
+
 /// Liest Snapshots und Events aus den Stores und liefert den aktuellen Status samt Verlauf.
 public struct StatusService: Sendable {
     private let snapshots: any SnapshotStore

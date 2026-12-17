@@ -2,7 +2,23 @@
 
 [![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bausi2k)
 
+## [Unreleased] – Kacheln mit Füllstand
+
+- Die Kennzahl-Kacheln füllen sich dezent von links nach ihrem Wert, in der Zustandsfarbe (grau, orange, rot)
+- Freier Speicher und CPU nach Prozent; Leistung relativ zum Netzteil, am Akku relativ zum Höchstwert im Zeitraum; Alarme ohne Füllung
+
 ## [Unreleased]
+
+### Kennzahl-Kacheln mit Ampel
+
+- Der Wert steht rechts unten und größer (34 pt); die Kacheln sind flach, Details stehen links neben dem Wert
+- Leistung: dünner Balken mit den Anteilen von CPU, GPU, Neural Engine, RAM und Rest, darunter zwei kurze Zahlenzeilen; Netzteil und der Hinweis zu externen Bildschirmen stehen im Tooltip
+- Fix: *CPU gesamt* zeigte „–“, wenn der letzte Diagrammpunkt die erste Messung nach einem Neustart des Dienstes war; jede Kachel nimmt jetzt den neuesten vorhandenen Wert
+- Farbe nach Zustand: grau normal, orange über der Schwelle, rot bei anhaltendem Alarm (Speicher knapp oder Speicherdruck kritisch, Gesamt-CPU über Mindestdauer, kritischer Alarm im Zeitraum). Orange und Rot zeigen zusätzlich ein Warnsymbol, VoiceOver nennt den Zustand
+
+### Leistungskachel springt nicht mehr
+
+- Startet die Live-Messung neu, zeigt die Kachel in den ersten Sekunden die Aufteilung des Dienstes; die Zeile ist immer reserviert (notfalls mit Platzhaltern), damit die Kachel ihre Höhe behält
 
 ### Dashboard im Hintergrund ruhig
 

@@ -298,8 +298,10 @@
 "Rest" = "other";
 "Leistung Mac: bis %@" = "Mac power: up to %@";
 "### Leistung" = "### Power";
-"ohne externe Bildschirme" = "without external displays";
 "Akku lädt mit %@" = "battery charging at %@";
 "Netzteil %d W" = "%d W adapter";
 "Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. Im Vordergrund jede Sekunde neu, gemittelt über 5 s; CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@" = "Measured at the Mac itself: chip, memory, SSD, built-in display and ports. External displays and devices with their own power supply are not included. Updated every second in the foreground, averaged over 5 s; CPU, GPU and memory are estimates by macOS. Of this, apps (estimated): %@";
 "Leistung Mac · live" = "Mac power · live";
+"über der Schwelle" = "above threshold";
+"Balken: CPU violett, GPU türkis, Neural Engine blau, RAM pink, Rest grau." = "Bar: CPU purple, GPU teal, Neural Engine blue, memory pink, rest grey.";
+"Füllung: Anteil am Netzteil, am Akku am Höchstwert im Zeitraum." = "Fill: share of the power adapter; on battery, of the highest value in the range.";
