@@ -280,3 +280,17 @@
 "Bluetooth/WLAN-Konflikt" = "Bluetooth/Wi-Fi conflict";
 "Bluetooth: Tastatur %d, Maus/Trackpad %d, Headset %d" = "Bluetooth: keyboard %d, mouse/trackpad %d, headset %d";
 "(Telefonie-Modus)" = "(telephony mode)";
+
+/* Diagnoseberichte und Eigenlast */
+"Hänger" = "hang";
+"Stocken" = "stall";
+"Absturz" = "crash";
+"Speicher-Notabschaltung" = "memory kill (jetsam)";
+"CPU-Bericht" = "CPU report";
+"Aufweck-Bericht" = "wakeups report";
+"Schreibbericht" = "disk writes report";
+"Ressourcenbericht" = "resource report";
+"Diagnosebericht von macOS" = "macOS diagnostic report";
+"Im Fenster: %@" = "in the window: %@";
+"Diagnoseberichte (5 Min.): %@" = "Diagnostic reports (5 min): %@";
+"Eigenlast der Tiefenmessung: %@ s, CPU %@ s" = "Hixup's own cost of the deep measurement: %@ s, CPU %@ s";

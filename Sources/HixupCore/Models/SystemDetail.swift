@@ -197,12 +197,18 @@ public struct SystemDetail: Codable, Equatable, Sendable {
     public let topMemory: [MemoryConsumer]?
     /// Verbundene Bluetooth-Geraete nach Typ; `nil` in alten Markern.
     public let bluetooth: BluetoothDetail?
+    /// Diagnoseberichte von 5 min vor dem Marker bis zum Ende der Messung; `nil` in alten Markern.
+    public let diagnosticReports: [DiagnosticReport]?
+    /// Dauer und CPU-Zeit der Tiefenmessung selbst; `nil` in alten Markern.
+    public let measurementCost: MeasurementCost?
 
     public init(
         memoryPressure: MemoryPressureLevel, swapUsedBytes: UInt64, swapTotalBytes: UInt64,
         thermal: ThermalLevel, lowPowerMode: Bool, network: NetworkDetail, topMemory: [MemoryConsumer]? = nil,
-        bluetooth: BluetoothDetail? = nil
+        bluetooth: BluetoothDetail? = nil, diagnosticReports: [DiagnosticReport]? = nil, measurementCost: MeasurementCost? = nil
     ) {
+        self.diagnosticReports = diagnosticReports
+        self.measurementCost = measurementCost
         self.bluetooth = bluetooth
         self.topMemory = topMemory
         self.memoryPressure = memoryPressure

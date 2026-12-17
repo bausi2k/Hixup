@@ -280,3 +280,17 @@
 "Bluetooth/WLAN-Konflikt" = "Bluetooth/WLAN-Konflikt";
 "Bluetooth: Tastatur %d, Maus/Trackpad %d, Headset %d" = "Bluetooth: Tastatur %d, Maus/Trackpad %d, Headset %d";
 "(Telefonie-Modus)" = "(Telefonie-Modus)";
+
+/* Diagnoseberichte und Eigenlast */
+"Hänger" = "Hänger";
+"Stocken" = "Stocken";
+"Absturz" = "Absturz";
+"Speicher-Notabschaltung" = "Speicher-Notabschaltung";
+"CPU-Bericht" = "CPU-Bericht";
+"Aufweck-Bericht" = "Aufweck-Bericht";
+"Schreibbericht" = "Schreibbericht";
+"Ressourcenbericht" = "Ressourcenbericht";
+"Diagnosebericht von macOS" = "Diagnosebericht von macOS";
+"Im Fenster: %@" = "Im Fenster: %@";
+"Diagnoseberichte (5 Min.): %@" = "Diagnoseberichte (5 Min.): %@";
+"Eigenlast der Tiefenmessung: %@ s, CPU %@ s" = "Eigenlast der Tiefenmessung: %@ s, CPU %@ s";

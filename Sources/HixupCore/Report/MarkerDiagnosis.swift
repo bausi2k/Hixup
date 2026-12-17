@@ -1,7 +1,7 @@
 import Foundation
 
 public enum DiagnosisCause: String, Sendable, CaseIterable {
-    case memory, cpu, energy, thermal, network, vpn, radio, hixup, none, noData
+    case appReport, memory, cpu, energy, thermal, network, vpn, radio, hixup, none, noData
 }
 
 public enum DiagnosisConfidence: Int, Comparable, Sendable {
@@ -55,6 +55,7 @@ public struct MarkerDiagnosis: Sendable {
             networkFinding(marker.detail),
             vpnFinding(marker.detail, baselineMs: vpnBaselineMs),
             radioFinding(marker.detail),
+            appReportFinding(marker.detail),
             hixupFinding(offenders)
         ].compactMap { $0 }
 
@@ -219,6 +220,17 @@ public struct MarkerDiagnosis: Sendable {
         return DiagnosisFinding(
             cause: .radio, confidence: bluetooth.headsetTelephony ? .high : .medium,
             title: t("Bluetooth/WLAN-Konflikt"), evidence: parts.joined(separator: "; ")
+        )
+    }
+
+    /// Ein Haenger-, Stocken-, Absturz- oder Jetsam-Bericht im Fenster zeigt direkt auf eine App.
+    private func appReportFinding(_ detail: SystemDetail?) -> DiagnosisFinding? {
+        let reports = (detail?.diagnosticReports ?? []).filter(\.kind.isUserVisible)
+        guard !reports.isEmpty else { return nil }
+        let text = reports.prefix(3).map { "\($0.app) (\($0.kind.name(language: language)))" }.joined(separator: ", ")
+        return DiagnosisFinding(
+            cause: .appReport, confidence: .medium, title: t("Diagnosebericht von macOS"),
+            evidence: t("Im Fenster: %@", text)
         )
     }
 

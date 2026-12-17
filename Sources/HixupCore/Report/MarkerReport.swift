@@ -64,6 +64,7 @@ public struct MarkerReportBuilder: Sendable {
     private let window: TimeInterval
     private let now: Date
     private let includeAssessment: Bool
+    private let anonymizer: ReportAnonymizer
 
     /// - Parameters:
     ///   - language: Sprache des Berichts; `nil` nutzt die aktuelle Sprache.
@@ -72,8 +73,9 @@ public struct MarkerReportBuilder: Sendable {
     ///   - now: Obergrenze fuer die erwartete Messpunktzahl; Zukunft zaehlt nicht als Luecke.
     public init(
         language: AppLanguage? = nil, timeZone: TimeZone = .current, window: TimeInterval = 300, now: Date = Date(),
-        includeAssessment: Bool = true
+        includeAssessment: Bool = true, anonymizer: ReportAnonymizer = .current
     ) {
+        self.anonymizer = anonymizer
         self.includeAssessment = includeAssessment
         self.now = now
         self.language = language
@@ -105,7 +107,7 @@ public struct MarkerReportBuilder: Sendable {
         if markers.isEmpty && alerts.isEmpty { lines += ["", t("Keine Marker im Zeitraum.")] }
         for (index, subject) in markers.enumerated() { lines += [""] + section(subject, number: index + 1, input: input) }
         for (index, subject) in alerts.enumerated() { lines += [""] + section(subject, number: index + 1, input: input) }
-        return lines.joined(separator: "\n") + "\n"
+        return anonymizer.anonymize(lines.joined(separator: "\n") + "\n")
     }
 
     // MARK: - System
@@ -234,6 +236,14 @@ public struct MarkerReportBuilder: Sendable {
             lines.append(t("Lokales Gateway (%@): %@", network.physicalInterface ?? local.host, latencyText(local)))
         }
         if let internet = network.internet { lines.append(t("Internet (%@): %@", internet.host, latencyText(internet))) }
+        if let reports = detail.diagnosticReports, !reports.isEmpty {
+            lines.append(t("Diagnoseberichte (5 Min.): %@", reports.prefix(5).map {
+                "\($0.app) (\($0.kind.name(language: language)), \(timeText($0.date)))"
+            }.joined(separator: " · ")))
+        }
+        if let cost = detail.measurementCost {
+            lines.append(t("Eigenlast der Tiefenmessung: %@ s, CPU %@ s", number(cost.durationSeconds, fraction: 1), number(cost.cpuSeconds, fraction: 1)))
+        }
         if let bluetooth = detail.bluetooth {
             var text = t("Bluetooth: Tastatur %d, Maus/Trackpad %d, Headset %d", bluetooth.keyboards, bluetooth.pointers, bluetooth.headsets)
             if bluetooth.headsetTelephony { text += " " + t("(Telefonie-Modus)") }
