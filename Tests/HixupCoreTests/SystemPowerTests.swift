@@ -8,6 +8,10 @@ import Testing
         func read() -> [String: Any]? { telemetry }
     }
 
+    private struct NoSensor: PowerSensorReading {
+        func watts() -> Double? { nil }
+    }
+
     @Test func prefersSystemLoadInMilliwatts() {
         let telemetry: [String: Any] = ["SystemLoad": 25_692, "SystemPowerIn": 30_000]
         #expect(SystemPowerCollector.watts(from: telemetry) == 25.692)
@@ -20,11 +24,11 @@ import Testing
     @Test func missingOrZeroTelemetryGivesNoValue() {
         #expect(SystemPowerCollector.watts(from: [:]) == nil)
         #expect(SystemPowerCollector.watts(from: ["SystemLoad": 0]) == nil)
-        #expect(SystemPowerCollector(provider: StubProvider(telemetry: nil)).collect() == nil)
+        #expect(SystemPowerCollector(sensor: NoSensor(), provider: StubProvider(telemetry: nil)).collect() == nil)
     }
 
     @Test func collectorReadsFromProvider() {
-        let collector = SystemPowerCollector(provider: StubProvider(telemetry: ["SystemLoad": 8_000]))
+        let collector = SystemPowerCollector(sensor: NoSensor(), provider: StubProvider(telemetry: ["SystemLoad": 8_000]))
         #expect(collector.collect() == 8)
     }
 

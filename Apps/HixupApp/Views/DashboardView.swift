@@ -13,13 +13,18 @@ struct DashboardView: View {
     @State private var previewSubject: DetailSubject?
 
     @Environment(LanguageModel.self) private var languageModel
+    @Environment(\.controlActiveState) private var activeState
+    @State private var livePower = LivePowerModel()
+    @State private var dashboardVisible = false
 
     var body: some View {
         let _ = languageModel.language
         let settings = AgentSettings.load(from: HixupPaths.settingsURL)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                DashboardHero(status: status, history: model.history, range: $model.range, settings: settings)
+                DashboardHero(
+                    status: status, history: model.history, range: $model.range, settings: settings, livePower: livePower.reading
+                )
                 if let history = model.history {
                     charts(history)
                     timeline(history)
@@ -34,7 +39,13 @@ struct DashboardView: View {
         .background(WindowVisibility { visible in
             status.setActive(visible, source: "dashboard")
             model.setVisible(visible)
+            dashboardVisible = visible
         })
+        // Zweistufig: im Vordergrund jede Sekunde live, sonst nur der Dienst im eingestellten Intervall.
+        .task(id: LivePowerSampler.shouldRun(appActive: activeState != .inactive, dashboardVisible: dashboardVisible)) {
+            guard LivePowerSampler.shouldRun(appActive: activeState != .inactive, dashboardVisible: dashboardVisible) else { return }
+            await livePower.run()
+        }
     }
 
     // MARK: - Diagramme

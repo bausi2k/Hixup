@@ -7,6 +7,8 @@ struct DashboardHero: View {
     let history: History?
     @Binding var range: HistoryRange
     let settings: AgentSettings
+    /// Sekundenwerte, solange das Dashboard im Vordergrund ist; sonst `nil` und es gilt der letzte Messpunkt.
+    var livePower: LivePowerReading?
 
     @State private var waveVisible = false
 
@@ -102,12 +104,14 @@ struct DashboardHero: View {
     /// Mit Telemetrie die gemessene Leistung des ganzen Macs samt Aufteilung, sonst die geschaetzte Energie der Apps.
     @ViewBuilder
     private func powerTile(_ latest: TrendPoint?) -> some View {
-        if let watts = latest?.systemPowerWatts {
+        if let watts = livePower?.watts ?? latest?.systemPowerWatts {
+            let parts = livePower.map(\.parts) ?? latest?.componentPower
             FigureTile(
-                title: L10n.tr("Leistung Mac"), value: StatusPresentation.energyText(watts), symbol: "bolt", isBeyond: false,
-                details: powerDetails(watts: watts, parts: latest?.componentPower)
+                title: livePower == nil ? L10n.tr("Leistung Mac") : L10n.tr("Leistung Mac · live"),
+                value: StatusPresentation.energyText(watts), symbol: "bolt", isBeyond: false,
+                details: powerDetails(watts: watts, parts: parts)
             )
-            .help(L10n.tr("Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@", StatusPresentation.energyText(latest?.energyWatts ?? 0)))
+            .help(L10n.tr("Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. Im Vordergrund jede Sekunde neu, gemittelt über 5 s; CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@", StatusPresentation.energyText(latest?.energyWatts ?? 0)))
         } else {
             FigureTile(
                 title: L10n.tr("Energie der Apps"), value: latest.map { StatusPresentation.energyText($0.energyWatts) },
