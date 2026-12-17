@@ -2,6 +2,10 @@
 
 [![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bausi2k)
 
+## [Unreleased] – Ruhige Einstellungen
+
+- Beim Auf- und Zuklappen der Feineinstellung blitzt in den Einstellungen kein Rollbalken mehr auf; das Fenster wächst mit dem Inhalt
+
 ## [0.11.0] – Eigene Hunde und ruhigere Leistungs-Kachel
 
 ### Ruhigere Leistungs-Kachel
