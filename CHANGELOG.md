@@ -2,7 +2,7 @@
 
 [![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bausi2k)
 
-## [Unreleased] – Hixup sitzt, steht und galoppiert
+## [0.11.0] – Eigene Hunde und ruhigere Leistungs-Kachel
 
 ### Ruhigere Leistungs-Kachel
 
@@ -16,7 +16,6 @@
 - Alles gut: der Hund sitzt still, ohne Pulsieren; ohne Daten sitzt er blass
 - Warnung: der Hund steht wachsam, alle 4 s bewegen sich Rute und Beine
 - Kritisch: der Hund galoppiert in vier Phasen (ein Sprung 0,72 s), mit heraushängender Zunge als zweiter Farbe
-- Die Begleiter aus dem vorigen Stand (Hecheln, Pfotenspur) entfallen; die Haltung zeigt den Zustand selbst
 - Alles nur bei aktiver App und ohne „Bewegung reduzieren“; sonst steht der Hund still in seiner Haltung. VoiceOver nennt die Stimmung
 
 ## [0.10.0] – Kennzahl-Kacheln mit Ampel und Füllstand
