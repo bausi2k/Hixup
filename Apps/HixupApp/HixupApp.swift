@@ -30,7 +30,11 @@ struct HixupApp: App {
         .commands { HixupCommands(model: model) }
 
         Settings {
+            // Das Fenster folgt der Inhaltsgroesse und waechst nach unten, im selben Takt wie die Klapp-Animation;
+            // sonst blitzen beim Aufklappen der Feineinstellung fuer ein paar Frames leere Flaechen auf.
             SettingsView().environment(language).environment(visibility)
+                .windowResizeAnchor(.top)
         }
+        .windowResizability(.contentSize)
     }
 }
