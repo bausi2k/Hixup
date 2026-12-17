@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### Ursachenanalyse P1: Diagnoseberichte, Eigenlast, Anonymisierung
+
+- Tiefenmessung am Marker: Diagnoseberichte von macOS (Hänger, Stocken, Absturz, Speicher-Notabschaltung, CPU-, Aufweck-, Schreib- und Ressourcenberichte) von 5 min vor dem Marker bis zum Ende der Messung; gespeichert werden nur App, Art und Zeit. Interne Telemetrie (Analytics, SFA, proactive_event_tracker) wird ignoriert
+- Neuer Befund *Diagnosebericht von macOS* (Mittel), wenn im Fenster ein Hänger, Stocken, Absturz oder eine Speicher-Notabschaltung liegt
+- Hixup weist die Dauer und CPU-Zeit der eigenen Tiefenmessung aus (am Gerät 0,7 s), damit die Messung nicht selbst als Ursache erscheint
+- Der Bericht ersetzt Benutzer- und Rechnernamen durch ‹Benutzer› und ‹Mac›
+
 ### Einstellungen mit Reitern
 
 - Das Einstellungsfenster ist in Reiter gegliedert: Alarme, Messung (mit *Immer erfassen*), Marker, Darstellung, Datenschutz

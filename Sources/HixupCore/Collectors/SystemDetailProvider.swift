@@ -84,6 +84,19 @@ public struct SystemDetailProvider: SystemDetailProviding {
         return (candidates.first?.0, candidates.first?.1)
     }
 
+    public func diagnosticReports(marker: Date, collectedAt: Date) -> [DiagnosticReport]? {
+        let files = DiagnosticReport.directories.flatMap { directory -> [(name: String, modified: Date)] in
+            let urls = (try? FileManager.default.contentsOfDirectory(
+                at: directory, includingPropertiesForKeys: [.contentModificationDateKey], options: [.skipsHiddenFiles]
+            )) ?? []
+            return urls.compactMap { url in
+                (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate)
+                    .map { (url.lastPathComponent, $0) }
+            }
+        }
+        return DiagnosticReport.inWindow(files: files, marker: marker, collectedAt: collectedAt)
+    }
+
     public func bluetooth() -> BluetoothDetail? {
         BluetoothProvider.read()
     }

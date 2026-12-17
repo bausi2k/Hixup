@@ -184,6 +184,8 @@ Zusätzlich liest Hixup am Marker die fünf Prozesse mit dem größten Speicher-
 
 **Bluetooth am Marker:** Eingabegeräte kommen aus der HID-Liste von IOKit (`Transport` = Bluetooth/Bluetooth Low Energy, Generic Desktop 6/7 = Tastatur, 1/2 = Zeigegerät, gezählt je `LocationID`), Headsets aus CoreAudio (Transport Bluetooth, je Geräte-UID ohne `:input`/`:output`). *Telefonie-Modus* heißt: Der Bluetooth-Eingang läuft gerade mit höchstens 16 kHz; im Leerlauf melden Headsets 16 kHz ebenfalls, deshalb zählt nur ein laufender Eingang. Gespeichert werden nur Anzahlen. Eine Bluetooth-Freigabe ist nicht nötig.
 
+**Diagnoseberichte, Eigenlast, Anonymisierung:** Am Marker liest Hixup Dateinamen und Änderungszeit in `~/Library/Logs/DiagnosticReports` und `/Library/Logs/DiagnosticReports` (beides ohne Root lesbar) von 5 min vor dem Marker bis zum Ende der Messung (`DiagnosticReport`). Gespeichert werden App, Art und Zeit, nicht der Inhalt und nicht der Rechnername aus dem Dateinamen. Hänger, Stocken, Absturz und Jetsam ergeben den Befund *Diagnosebericht von macOS*. `MeasurementCost` hält Dauer und CPU-Zeit der Tiefenmessung fest (inkl. `ping`/`top`, Ziel unter 5 s). `ReportAnonymizer` ersetzt im fertigen Bericht Benutzer- und Rechnernamen.
+
 ## Marker-Export für KI
 
 Im Dashboard erzeugt "Für KI exportieren" (Bereich Ereignisse) einen Markdown-Bericht mit den Messwerten rund um die Marker (±5 Minuten), der Tiefenmessung, Systeminfos und einem Analyseauftrag. Der Bericht landet in der Zwischenablage oder in einer Datei und lässt sich direkt in eine KI einfügen. Er enthält nur Prozessnamen und Messwerte. Ein einzelner Marker lässt sich per Rechtsklick exportieren.
