@@ -24,3 +24,29 @@ public enum ComponentPowerText {
         return items.map { "\($0.0) \(number($0.1, language: language))" }.joined(separator: " · ") + " W"
     }
 }
+
+/// Was die Leistungskachel zeigt. Startet die Live-Messung neu, braucht ihre Aufteilung einige Sekunden;
+/// so lange fuellt die Aufteilung des Dienstes die Zeile, damit die Kachel nicht springt.
+public struct PowerTileValue: Equatable, Sendable {
+    public let watts: Double
+    public let parts: ComponentPower?
+    public let isLive: Bool
+
+    public init(watts: Double, parts: ComponentPower?, isLive: Bool) {
+        self.watts = watts
+        self.parts = parts
+        self.isLive = isLive
+    }
+
+    public static func make(live: LivePowerReading?, storedWatts: Double?, storedParts: ComponentPower?) -> PowerTileValue? {
+        if let live { return PowerTileValue(watts: live.watts, parts: live.parts ?? storedParts, isLive: true) }
+        return storedWatts.map { PowerTileValue(watts: $0, parts: storedParts, isLive: false) }
+    }
+
+    /// Immer eine Zeile, notfalls mit Platzhaltern, damit die Hoehe der Kachel gleich bleibt.
+    public func breakdownText(language: AppLanguage? = nil) -> String {
+        if let parts { return ComponentPowerText.parts(parts, systemWatts: watts, language: language) }
+        let rest = L10n.translate("Rest", language: language)
+        return "CPU – · GPU – · RAM – · \(rest) – W"
+    }
+}

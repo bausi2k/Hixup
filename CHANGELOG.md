@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Leistungskachel springt nicht mehr
+
+- Startet die Live-Messung neu, zeigt die Kachel in den ersten Sekunden die Aufteilung des Dienstes; die Zeile ist immer reserviert (notfalls mit Platzhaltern), damit die Kachel ihre Höhe behält
+
 ### Dashboard im Hintergrund ruhig
 
 - Der Hund im Dashboard-Kopf bewegt sich nur noch, wenn Hixup aktiv ist und *Bewegung reduzieren* aus ist. Die endlose Animation zwang vorher die ganze Seite bei jedem Bild zu neuem Layout. Gemessen nach dem Fix: 0,5 % CPU-Zeit über 60 s bei offenem Dashboard im Hintergrund
