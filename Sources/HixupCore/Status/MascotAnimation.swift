@@ -7,25 +7,37 @@ public enum MascotAnimation {
     }
 }
 
-/// Was neben dem Hund erscheint: Hecheln bei Warnung, eine Pfotenspur bei kritischem Zustand.
-public enum MascotCompanion: Sendable, Equatable {
-    case none
-    case panting
+/// Die Haltung des Hundes je Zustand, gezeichnet als eigene SF Symbols im Asset-Katalog.
+public enum MascotPose: Sendable, Equatable {
+    /// Sitzt ruhig: alles gut, oder noch keine Daten.
+    case sitting
+    /// Steht wachsam: Warnung.
+    case alert
+    /// Galoppiert: kritisch.
     case running
 
-    /// Anzahl der Pfoten in der Spur.
-    public static let pawprintCount = 3
+    /// Der Galopp besteht aus vier Phasen; ein Sprung dauert 0,72 s.
+    public static let gallopPhaseCount = 4
+    public static let gallopFrameInterval = 0.18
 
-    public static func `for`(_ level: HealthLevel) -> MascotCompanion {
+    public static func `for`(_ level: HealthLevel) -> MascotPose {
         switch level {
-        case .warning: .panting
+        case .warning: .alert
         case .critical: .running
-        case .ok, .unknown: .none
+        case .ok, .unknown: .sitting
         }
     }
 
-    /// Pfoten erscheinen nacheinander, dann beginnt die Spur von vorn (Takt 0 = leer).
-    public static func visiblePawprints(tick: Int) -> Int {
-        tick % (pawprintCount + 1)
+    /// Symbolname für den Takt `tick`; nur der Galopp wechselt mit dem Takt die Phase.
+    public func symbolName(tick: Int) -> String {
+        switch self {
+        case .sitting:
+            return "hixup.dog.sit"
+        case .alert:
+            return "hixup.dog.alert"
+        case .running:
+            let phase = ((tick % Self.gallopPhaseCount) + Self.gallopPhaseCount) % Self.gallopPhaseCount
+            return "hixup.dog.run.\(phase + 1)"
+        }
     }
 }

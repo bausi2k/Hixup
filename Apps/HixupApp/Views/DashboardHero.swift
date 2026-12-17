@@ -59,9 +59,10 @@ struct DashboardHero: View {
         ZStack(alignment: .topTrailing) {
             dog
                 .font(.system(size: 40))
-                .foregroundStyle(status.level.color)
-                .frame(width: 64, height: 56)
-                .overlay(alignment: .trailing) { companion }
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(status.level.color, .pink)
+                .frame(width: 64, height: 56, alignment: .leading)
+                .accessibilityLabel(StatusPresentation.mood(for: status.level))
             Image(systemName: "dot.radiowaves.right")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(.blue)
@@ -74,51 +75,24 @@ struct DashboardHero: View {
         .help(StatusPresentation.mood(for: status.level))
     }
 
-    /// Doesen und umschauen, hecheln, rennen: die Animation folgt dem Gesamtstatus. Im Hintergrund und mit
-    /// "Bewegung reduzieren" steht der Hund still; Farbe und Begleitsymbol zeigen den Zustand weiter an.
+    /// Eigene Symbole im Asset-Katalog: sitzt (ok), steht wachsam (Warnung), galoppiert (kritisch).
+    /// Ohne aktive App oder bei "Bewegung reduzieren" steht der Hund still; die Haltung zeigt den Zustand weiter an.
     @ViewBuilder
     private var dog: some View {
-        switch status.level {
-        case .ok:
-            Image(systemName: "dog.fill")
-                .symbolEffect(.breathe.pulse, options: .repeating, isActive: isAnimated)
-                .symbolEffect(.wiggle.left, options: .repeat(.periodic(delay: 6)), isActive: isAnimated)
-        case .warning: Image(systemName: "dog.fill").symbolEffect(.breathe.pulse, options: .repeating.speed(2), isActive: isAnimated)
-        case .critical: Image(systemName: "dog.fill").symbolEffect(.bounce.up, options: .repeat(.periodic(delay: 0.3)), isActive: isAnimated)
-        case .unknown: Image(systemName: "dog")
-        }
-    }
-
-    /// Hecheln vor dem Maul (der Hund schaut nach rechts) oder eine Pfotenspur hinter ihm.
-    @ViewBuilder
-    private var companion: some View {
-        switch MascotCompanion.for(status.level) {
-        case .none:
-            EmptyView()
-        case .panting:
-            Image(systemName: "wind")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(status.level.color)
-                .symbolEffect(.variableColor.iterative, options: .repeating, isActive: isAnimated)
-                .offset(x: 12, y: -6)
-                .accessibilityHidden(true)
+        let pose = MascotPose.for(status.level)
+        switch pose {
+        case .sitting:
+            Image(pose.symbolName(tick: 0))
+                .symbolEffect(.breathe.pulse, options: .repeating, isActive: isAnimated && status.level == .ok)
+                .opacity(status.level == .unknown ? 0.4 : 1)
+        case .alert:
+            Image(pose.symbolName(tick: 0))
+                .symbolEffect(.wiggle.byLayer, options: .repeat(.periodic(delay: 4)), isActive: isAnimated)
         case .running:
-            // Laeuft nur bei aktiver App; pausiert sonst und zeigt dann die volle Spur.
-            TimelineView(.animation(minimumInterval: 0.25, paused: !isAnimated)) { context in
-                let tick = Int(context.date.timeIntervalSinceReferenceDate / 0.25)
-                let visible = isAnimated ? MascotCompanion.visiblePawprints(tick: tick) : MascotCompanion.pawprintCount
-                HStack(spacing: 2) {
-                    ForEach(0..<MascotCompanion.pawprintCount, id: \.self) { index in
-                        Image(systemName: "pawprint.fill")
-                            .font(.system(size: 8))
-                            .rotationEffect(.degrees(90))
-                            .opacity(MascotCompanion.pawprintCount - index <= visible ? 0.8 : 0)
-                    }
-                }
+            TimelineView(.animation(minimumInterval: MascotPose.gallopFrameInterval, paused: !isAnimated)) { context in
+                let tick = isAnimated ? Int(context.date.timeIntervalSinceReferenceDate / MascotPose.gallopFrameInterval) : 0
+                Image(pose.symbolName(tick: tick))
             }
-            .foregroundStyle(status.level.color)
-            .offset(x: -58, y: 22)
-            .accessibilityHidden(true)
         }
     }
 

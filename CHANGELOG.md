@@ -2,12 +2,14 @@
 
 [![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bausi2k)
 
-## [Unreleased] – Hixup hechelt und rennt
+## [Unreleased] – Hixup sitzt, steht und galoppiert
 
-- Alles gut: der Hund atmet ruhig und schaut sich alle paar Sekunden um
-- Warnung: schnelleres Atmen, vor dem Maul pulsiert ein Hecheln (`wind`)
-- Kritisch: der Hund springt schnell, hinter ihm entsteht Pfote für Pfote eine Spur
-- Alles nur bei aktiver App und ohne „Bewegung reduzieren“; sonst steht der Hund still, die Spur bleibt sichtbar
+- Eigene Hunde-Symbole im Asset-Katalog statt `dog.fill`: sechs SF Symbols (`hixup.dog.sit`, `hixup.dog.alert`, `hixup.dog.run.1` … `.4`), in Ebenen aufgeteilt
+- Alles gut: der Hund sitzt und atmet ruhig; ohne Daten sitzt er blass
+- Warnung: der Hund steht wachsam, alle 4 s bewegen sich Rute und Beine
+- Kritisch: der Hund galoppiert in vier Phasen (ein Sprung 0,72 s), mit heraushängender Zunge als zweiter Farbe
+- Die Begleiter aus dem vorigen Stand (Hecheln, Pfotenspur) entfallen; die Haltung zeigt den Zustand selbst
+- Alles nur bei aktiver App und ohne „Bewegung reduzieren“; sonst steht der Hund still in seiner Haltung. VoiceOver nennt die Stimmung
 
 ## [0.10.0] – Kennzahl-Kacheln mit Ampel und Füllstand
 
