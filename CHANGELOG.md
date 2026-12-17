@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Dashboard im Hintergrund ruhig
+
+- Der Hund im Dashboard-Kopf bewegt sich nur noch, wenn Hixup aktiv ist und *Bewegung reduzieren* aus ist. Die endlose Animation zwang vorher die ganze Seite bei jedem Bild zu neuem Layout. Gemessen nach dem Fix: 0,5 % CPU-Zeit über 60 s bei offenem Dashboard im Hintergrund
+
 ### Leistung aufgeteilt
 
 - **Neue Quelle für die Gesamtleistung:** der SMC-Sensor `PSTR` (jede Sekunde, ohne Root) statt des Akku-Treibers, der nur etwa jede Minute aktualisiert. Ohne SMC-Wert nutzt Hixup den echten Minutenmittelwert des Akku-Treibers statt eines Momentwerts
