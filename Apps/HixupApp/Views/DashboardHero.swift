@@ -80,7 +80,8 @@ struct DashboardHero: View {
 
     private func figures(_ history: History) -> some View {
         let latest = history.points.last
-        return HStack(spacing: 12) {
+        // Gleich hohe Kacheln: die Leistungskachel hat Zusatzzeilen, die anderen wachsen mit.
+        return HStack(alignment: .top, spacing: 12) {
             FigureTile(
                 title: L10n.tr("Freier Speicher"), value: latest.map { percent($0.availableMemoryPercent) },
                 symbol: "memorychip", isBeyond: latest.map { $0.availableMemoryPercent < settings.memoryLowPercent } ?? false
@@ -95,6 +96,7 @@ struct DashboardHero: View {
                 symbol: "bell", isBeyond: !history.alerts.isEmpty
             )
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Mit Telemetrie die gemessene Leistung des ganzen Macs samt Aufteilung, sonst die geschaetzte Energie der Apps.
@@ -158,7 +160,7 @@ private struct FigureTile: View {
             }
         }
         .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .combine)
     }
