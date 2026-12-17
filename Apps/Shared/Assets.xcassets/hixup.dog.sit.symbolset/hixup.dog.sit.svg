@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!--Hixup custom symbol hixup.dog.sit-->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
+ <!--glyph: "hixup.dog.sit"-->
+ <style>.SFSymbolsPreviewWireframe {fill:none;opacity:1.0;stroke:black;stroke-width:0.5}</style>
+ <g id="Notes">
+  <rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>
+  <line style="fill:none;stroke:black;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="292" y2="292"/>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;font-weight:bold;" transform="matrix(1 0 0 1 263 322)">Weight/Scale Variations</text>
+  <text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1933)">Template v.4.0</text>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1951)">Hixup · Regular M</text>
+ </g>
+ <g id="Guides">
+  <line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+  <line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+  <line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+  <line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.54" y2="1055.54"/>
+  <line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+  <line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.54" y2="1485.54"/>
+  <line id="left-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1492.000" x2="1492.000" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1589.072" x2="1589.072" y1="1030.79" y2="1150.12"/>
+ </g>
+ <g id="Symbols">
+  <g id="Regular-M">
+   <path id="body" class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M1580.375 1061.000 C1581.375 1062.000 1581.375 1065.000 1579.875 1066.000 C1578.375 1067.500 1576.375 1068.000 1574.375 1068.000 C1572.375 1069.000 1570.375 1069.000 1568.375 1068.500 C1566.375 1070.000 1565.375 1072.000 1565.375 1075.000 C1564.875 1081.000 1566.375 1086.000 1566.375 1090.000 C1566.375 1094.000 1565.375 1097.000 1564.875 1100.000 L1564.875 1123.000 C1564.875 1125.000 1566.375 1126.000 1568.875 1126.500 C1571.375 1127.000 1571.875 1130.000 1569.375 1130.000 L1560.375 1130.000 C1558.875 1130.000 1558.375 1129.000 1558.875 1127.500 L1558.875 1105.000 C1557.875 1108.000 1557.375 1113.000 1557.375 1118.000 C1556.875 1122.000 1557.375 1125.000 1558.375 1126.500 C1559.375 1128.000 1558.375 1130.000 1556.375 1130.000 L1538.375 1130.000 C1528.375 1130.000 1521.375 1128.000 1518.375 1124.000 C1515.375 1119.000 1516.375 1110.000 1520.375 1102.000 C1524.375 1094.000 1531.375 1085.000 1539.375 1079.000 C1543.375 1076.000 1546.375 1073.000 1548.375 1069.000 C1549.375 1063.000 1550.375 1057.000 1554.375 1053.000 C1557.375 1050.000 1562.375 1049.000 1566.375 1050.000 C1569.375 1051.000 1571.375 1053.000 1572.375 1055.000 C1575.375 1057.000 1578.375 1058.000 1579.375 1059.000 C1579.875 1059.500 1580.375 1060.000 1580.375 1061.000 Z"/>
+   <path id="tail" class="monochrome-1 multicolor-1:tintColor hierarchical-1:primary SFSymbolsPreviewWireframe" d="M1518.375 1124.000 C1518.873 1124.664 1519.482 1125.274 1520.207 1125.823 L1520.375 1127.000 C1514.375 1129.000 1507.375 1129.500 1501.875 1128.500 C1499.375 1128.000 1499.375 1125.000 1501.875 1125.000 C1506.690 1124.562 1511.889 1122.975 1517.135 1120.909 C1517.418 1122.053 1517.830 1123.092 1518.375 1124.000 Z"/>
+  </g>
+ </g>
+</svg>

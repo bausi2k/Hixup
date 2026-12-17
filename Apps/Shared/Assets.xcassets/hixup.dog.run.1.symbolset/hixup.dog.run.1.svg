@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!--Hixup custom symbol hixup.dog.run.1-->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
+ <!--glyph: "hixup.dog.run.1"-->
+ <style>.SFSymbolsPreviewWireframe {fill:none;opacity:1.0;stroke:black;stroke-width:0.5}</style>
+ <g id="Notes">
+  <rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>
+  <line style="fill:none;stroke:black;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="292" y2="292"/>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;font-weight:bold;" transform="matrix(1 0 0 1 263 322)">Weight/Scale Variations</text>
+  <text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1933)">Template v.4.0</text>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1951)">Hixup · Regular M</text>
+ </g>
+ <g id="Guides">
+  <line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+  <line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+  <line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+  <line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.54" y2="1055.54"/>
+  <line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+  <line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.54" y2="1485.54"/>
+  <line id="left-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1492.000" x2="1492.000" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1611.675" x2="1611.675" y1="1030.79" y2="1150.12"/>
+ </g>
+ <g id="Symbols">
+  <g id="Regular-M">
+   <path id="body" class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M1500.000 1100.750 C1500.000 1099.425 1501.075 1098.350 1502.400 1098.350 L1509.556 1098.016 L1520.553 1094.497 L1523.780 1091.270 C1522.350 1087.069 1522.571 1083.645 1524.440 1081.000 C1530.800 1078.000 1542.460 1077.000 1552.000 1076.000 C1560.480 1075.000 1567.900 1073.000 1573.200 1070.000 C1577.440 1067.000 1581.680 1064.000 1586.980 1063.000 C1592.280 1063.000 1596.520 1065.000 1598.640 1067.000 C1600.760 1068.000 1601.820 1069.000 1602.880 1070.000 C1603.940 1071.000 1603.940 1073.000 1602.880 1074.000 C1601.290 1075.500 1598.640 1076.000 1596.520 1076.000 C1593.340 1077.000 1590.160 1077.000 1586.980 1076.000 C1584.860 1078.000 1582.740 1081.000 1580.620 1084.000 C1579.776 1085.592 1578.932 1087.184 1578.017 1088.710 L1584.514 1091.665 L1595.717 1092.692 L1599.604 1092.081 C1599.793 1092.027 1599.994 1092.000 1600.200 1092.000 C1601.470 1092.000 1602.500 1093.030 1602.500 1094.300 C1602.500 1095.436 1601.677 1096.379 1600.594 1096.564 L1600.600 1096.600 L1598.011 1097.100 C1598.518 1097.452 1598.850 1098.038 1598.850 1098.700 C1598.850 1099.725 1598.055 1100.568 1597.049 1100.642 L1597.050 1100.650 L1593.002 1101.059 C1592.812 1101.118 1592.610 1101.150 1592.400 1101.150 C1592.227 1101.150 1592.059 1101.128 1591.899 1101.085 L1580.613 1099.999 C1580.609 1100.000 1580.604 1100.000 1580.600 1100.000 C1580.054 1100.000 1579.542 1099.854 1579.102 1099.596 L1579.100 1099.600 L1574.262 1097.643 L1572.609 1097.479 C1572.475 1097.495 1572.338 1097.500 1572.200 1097.500 C1571.308 1097.500 1570.465 1097.288 1569.723 1096.907 C1564.598 1098.922 1557.957 1098.606 1552.000 1097.000 C1547.477 1095.720 1543.726 1095.168 1540.750 1096.283 C1540.063 1097.377 1539.114 1098.288 1537.988 1098.929 L1538.000 1098.950 L1537.918 1098.972 C1536.772 1099.623 1535.447 1099.994 1534.035 1099.998 L1533.417 1100.162 L1530.650 1101.900 L1530.638 1101.887 C1530.258 1102.267 1529.798 1102.567 1529.283 1102.755 L1529.300 1102.800 L1516.612 1105.835 C1516.359 1105.937 1516.083 1105.994 1515.794 1105.998 L1508.897 1106.924 C1508.724 1106.974 1508.540 1107.000 1508.350 1107.000 C1507.220 1107.000 1506.300 1106.080 1506.300 1104.950 C1506.300 1104.312 1506.593 1103.741 1507.053 1103.367 L1502.400 1103.150 C1501.075 1103.150 1500.000 1102.075 1500.000 1100.750 Z"/>
+   <path id="tail" class="monochrome-1 multicolor-1:tintColor hierarchical-1:primary SFSymbolsPreviewWireframe" d="M1525.500 1078.000 L1525.500 1080.543 L1524.719 1080.880 C1518.545 1079.920 1511.422 1078.960 1504.300 1078.000 C1501.120 1077.500 1501.120 1075.000 1504.300 1075.000 C1511.720 1075.500 1519.140 1076.500 1525.500 1078.000 Z"/>
+   <path id="ear" class="monochrome-2 multicolor-2:tintColor hierarchical-2:primary SFSymbolsPreviewWireframe" d="M1582.200 1064.000 C1578.200 1061.000 1573.200 1060.000 1569.200 1061.000 C1567.200 1061.500 1567.200 1063.500 1569.200 1064.000 C1573.200 1065.000 1577.200 1066.000 1581.200 1068.000 Z"/>
+   <path id="tongue" class="monochrome-3 multicolor-3:systemPinkColor hierarchical-3:secondary SFSymbolsPreviewWireframe" d="M1595.200 1082.500 C1592.854 1082.969 1591.389 1080.357 1591.217 1076.729 C1592.800 1076.796 1594.382 1076.604 1595.965 1076.153 C1597.192 1079.367 1597.074 1082.031 1595.200 1082.500 Z"/>
+  </g>
+ </g>
+</svg>
