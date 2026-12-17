@@ -11,6 +11,12 @@ struct DashboardHero: View {
     var livePower: LivePowerReading?
 
     @State private var waveVisible = false
+    @Environment(\.controlActiveState) private var activeState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var isAnimated: Bool {
+        MascotAnimation.isAnimated(appActive: activeState != .inactive, reduceMotion: reduceMotion)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -67,13 +73,14 @@ struct DashboardHero: View {
         .help(StatusPresentation.mood(for: status.level))
     }
 
-    /// Doesen, Ohren spitzen, anschlagen: die Animation folgt dem Gesamtstatus.
+    /// Doesen, Ohren spitzen, anschlagen: die Animation folgt dem Gesamtstatus. Im Hintergrund und mit
+    /// "Bewegung reduzieren" steht der Hund still; die Farbe zeigt den Zustand weiter an.
     @ViewBuilder
     private var dog: some View {
         switch status.level {
-        case .ok: Image(systemName: "dog.fill").symbolEffect(.breathe.pulse, options: .repeating)
-        case .warning: Image(systemName: "dog.fill").symbolEffect(.wiggle, options: .repeat(.periodic(delay: 2)))
-        case .critical: Image(systemName: "dog.fill").symbolEffect(.bounce, options: .repeat(.periodic(delay: 0.6)))
+        case .ok: Image(systemName: "dog.fill").symbolEffect(.breathe.pulse, options: .repeating, isActive: isAnimated)
+        case .warning: Image(systemName: "dog.fill").symbolEffect(.wiggle, options: .repeat(.periodic(delay: 2)), isActive: isAnimated)
+        case .critical: Image(systemName: "dog.fill").symbolEffect(.bounce, options: .repeat(.periodic(delay: 0.6)), isActive: isAnimated)
         case .unknown: Image(systemName: "dog")
         }
     }
