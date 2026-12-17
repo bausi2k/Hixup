@@ -1,0 +1,7 @@
+# Kennzahl-Kacheln mit Ampel
+
+Branch: feature/figure-tiles (basiert auf bugfix/power-line-stable 57bcad2)
+
+| Commit | Beschreibung |
+|---|---|
+| 4d8c5ba | feat: figure tiles with large bottom-right values and status colours |
