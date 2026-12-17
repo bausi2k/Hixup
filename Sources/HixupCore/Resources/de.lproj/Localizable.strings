@@ -230,7 +230,6 @@
 "Leistung Mac gesamt" = "Leistung Mac gesamt";
 "Apps (geschätzt)" = "Apps (geschätzt)";
 "Leistung Mac" = "Leistung Mac";
-"Gemessene Leistungsaufnahme des ganzen Macs inklusive Display. Davon die Apps (geschätzt): %@" = "Gemessene Leistungsaufnahme des ganzen Macs inklusive Display. Davon die Apps (geschätzt): %@";
 
 /* Speicher: Auslagerung und Footprint */
 "Pageins bis %@/s" = "Pageins bis %@/s";
@@ -294,3 +293,12 @@
 "Im Fenster: %@" = "Im Fenster: %@";
 "Diagnoseberichte (5 Min.): %@" = "Diagnoseberichte (5 Min.): %@";
 "Eigenlast der Tiefenmessung: %@ s, CPU %@ s" = "Eigenlast der Tiefenmessung: %@ s, CPU %@ s";
+
+/* Leistungsaufteilung */
+"Rest" = "Rest";
+"Leistung Mac: bis %@" = "Leistung Mac: bis %@";
+"### Leistung" = "### Leistung";
+"Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@" = "Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@";
+"ohne externe Bildschirme" = "ohne externe Bildschirme";
+"Akku lädt mit %@" = "Akku lädt mit %@";
+"Netzteil %d W" = "Netzteil %d W";

@@ -159,6 +159,8 @@ public struct MarkerReportBuilder: Sendable {
             memoryLowPercent: input.settings.memoryLowPercent
         )
         if !memory.isEmpty { lines += ["", t("### Speicher")] + memory.map { "- " + $0 } }
+        let power = powerSummary(snapshots: input.snapshots.filter { $0.timestamp >= memoryStart && $0.timestamp <= memoryEnd })
+        if !power.isEmpty { lines += ["", t("### Leistung")] + power.map { "- " + $0 } }
 
         let start = marker.timestamp.addingTimeInterval(-window)
         let end = marker.timestamp.addingTimeInterval(window)
@@ -250,6 +252,15 @@ public struct MarkerReportBuilder: Sendable {
             lines.append(text)
         }
         return lines
+    }
+
+    /// Leistungs-Block: hoechste gemessene Leistung im Fenster, mit Aufteilung, wenn vorhanden.
+    public func powerSummary(snapshots: [Snapshot]) -> [String] {
+        guard let peak = snapshots.filter({ $0.systemPowerWatts != nil }).max(by: { $0.systemPowerWatts! < $1.systemPowerWatts! }),
+              let watts = peak.systemPowerWatts
+        else { return [] }
+        let breakdown = peak.componentPower.map { " (" + ComponentPowerText.parts($0, systemWatts: watts, language: language) + ")" } ?? ""
+        return [t("Leistung Mac: bis %@", ComponentPowerText.watts(watts, language: language)) + breakdown]
     }
 
     /// Speicher-Block: Auslagerung, Swap-Zuwachs und groesste Verbraucher. Wenig freier Speicher

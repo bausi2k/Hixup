@@ -97,14 +97,15 @@ struct DashboardHero: View {
         }
     }
 
-    /// Mit Telemetrie die gemessene Leistung des ganzen Macs, sonst die geschaetzte Energie der Apps.
+    /// Mit Telemetrie die gemessene Leistung des ganzen Macs samt Aufteilung, sonst die geschaetzte Energie der Apps.
     @ViewBuilder
     private func powerTile(_ latest: TrendPoint?) -> some View {
         if let watts = latest?.systemPowerWatts {
             FigureTile(
-                title: L10n.tr("Leistung Mac"), value: StatusPresentation.energyText(watts), symbol: "bolt", isBeyond: false
+                title: L10n.tr("Leistung Mac"), value: StatusPresentation.energyText(watts), symbol: "bolt", isBeyond: false,
+                details: powerDetails(watts: watts, parts: latest?.componentPower)
             )
-            .help(L10n.tr("Gemessene Leistungsaufnahme des ganzen Macs inklusive Display. Davon die Apps (geschätzt): %@", StatusPresentation.energyText(latest?.energyWatts ?? 0)))
+            .help(L10n.tr("Gemessen am Mac selbst: Chip, RAM, SSD, interner Bildschirm und Anschlüsse. Externe Bildschirme und Geräte mit eigenem Netzteil zählen nicht mit. CPU, GPU und RAM sind Schätzwerte von macOS. Davon die Apps (geschätzt): %@", StatusPresentation.energyText(latest?.energyWatts ?? 0)))
         } else {
             FigureTile(
                 title: L10n.tr("Energie der Apps"), value: latest.map { StatusPresentation.energyText($0.energyWatts) },
@@ -112,6 +113,22 @@ struct DashboardHero: View {
             )
             .help(L10n.tr("Summe der vom System geschätzten Energie der erfassten Apps (CPU). Display, Grafik und das restliche System fehlen; der Mac braucht insgesamt deutlich mehr."))
         }
+    }
+
+    /// Aufteilung, dann der Hinweis, was nicht gemessen wird, und Netzteil bzw. Laden.
+    private func powerDetails(watts: Double, parts: ComponentPower?) -> [String] {
+        var lines: [String] = []
+        if let parts { lines.append(ComponentPowerText.parts(parts, systemWatts: watts)) }
+        var note = L10n.tr("ohne externe Bildschirme")
+        if let source = PowerSourceInfo.current() {
+            if let charging = source.chargingWatts {
+                note += " · " + L10n.tr("Akku lädt mit %@", StatusPresentation.energyText(charging))
+            } else if let adapter = source.adapterWatts {
+                note += " · " + L10n.tr("Netzteil %d W", adapter)
+            }
+        }
+        lines.append(note)
+        return lines
     }
 
     private func percent(_ value: Double) -> String {
@@ -125,6 +142,8 @@ private struct FigureTile: View {
     let value: String?
     let symbol: String
     let isBeyond: Bool
+    /// Kleine Zusatzzeilen unter dem Wert, z. B. die Aufteilung der Leistung.
+    var details: [String] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -134,6 +153,9 @@ private struct FigureTile: View {
                 .monospacedDigit()
                 .foregroundStyle(isBeyond ? Color.orange : Color.primary)
                 .contentTransition(.numericText())
+            ForEach(details, id: \.self) { line in
+                Text(line).font(.caption2).foregroundStyle(.secondary).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)

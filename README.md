@@ -186,6 +186,8 @@ Zusätzlich liest Hixup am Marker die fünf Prozesse mit dem größten Speicher-
 
 **Diagnoseberichte, Eigenlast, Anonymisierung:** Am Marker liest Hixup Dateinamen und Änderungszeit in `~/Library/Logs/DiagnosticReports` und `/Library/Logs/DiagnosticReports` (beides ohne Root lesbar) von 5 min vor dem Marker bis zum Ende der Messung (`DiagnosticReport`). Gespeichert werden App, Art und Zeit, nicht der Inhalt und nicht der Rechnername aus dem Dateinamen. Hänger, Stocken, Absturz und Jetsam ergeben den Befund *Diagnosebericht von macOS*. `MeasurementCost` hält Dauer und CPU-Zeit der Tiefenmessung fest (inkl. `ping`/`top`, Ziel unter 5 s). `ReportAnonymizer` ersetzt im fertigen Bericht Benutzer- und Rechnernamen.
 
+**Leistungsaufteilung:** `ComponentPowerCollector` liest die Gruppe *Energy Model* über `libIOReport` (zur Laufzeit per `dlopen` geladen, private Apple-Schnittstelle, ohne Root) und rechnet die Kanäle `CPU Energy`, `GPU Energy`, `ANE` und `DRAM` aus der Differenz zweier Messungen in Watt um. Der Rest zur gemessenen Gesamtlast (`SystemLoad`) sind Bildschirm, SSD und Anschlüsse. Die Werte landen im Snapshot und in den Spalten `pw_cpu`, `pw_gpu`, `pw_ane`, `pw_dram`. Ohne IOReport bleibt es bei der Gesamtleistung. Externe Bildschirme sind nicht messbar.
+
 ## Marker-Export für KI
 
 Im Dashboard erzeugt "Für KI exportieren" (Bereich Ereignisse) einen Markdown-Bericht mit den Messwerten rund um die Marker (±5 Minuten), der Tiefenmessung, Systeminfos und einem Analyseauftrag. Der Bericht landet in der Zwischenablage oder in einer Datei und lässt sich direkt in eine KI einfügen. Er enthält nur Prozessnamen und Messwerte. Ein einzelner Marker lässt sich per Rechtsklick exportieren.
