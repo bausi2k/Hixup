@@ -17,12 +17,16 @@ public struct Snapshot: Codable, Equatable, Sendable {
     public let paging: PagingSample?
     /// Belegter Swap in Bytes; `nil` in alten Snapshots.
     public let swapUsedBytes: UInt64?
+    /// Temperatur und thermische Stufe; `nil` in alten Snapshots.
+    public let thermal: ThermalSample?
 
     public init(
         timestamp: Date, memory: MemorySample, processes: [ProcessSample], systemCPUPercent: Double? = nil,
         memoryPressure: MemoryPressureLevel? = nil, systemPowerWatts: Double? = nil,
-        componentPower: ComponentPower? = nil, paging: PagingSample? = nil, swapUsedBytes: UInt64? = nil
+        componentPower: ComponentPower? = nil, paging: PagingSample? = nil, swapUsedBytes: UInt64? = nil,
+        thermal: ThermalSample? = nil
     ) {
+        self.thermal = thermal
         self.componentPower = componentPower
         self.paging = paging
         self.swapUsedBytes = swapUsedBytes

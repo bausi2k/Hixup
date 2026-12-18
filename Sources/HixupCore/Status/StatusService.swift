@@ -12,11 +12,15 @@ public struct TrendPoint: Equatable, Sendable {
     public let systemPowerWatts: Double?
     /// Aufteilung auf CPU, GPU, Neural Engine und RAM; `nil` ohne IOReport.
     public let componentPower: ComponentPower?
+    /// Temperatur und thermische Stufe; `nil` in aelteren Snapshots.
+    public let thermal: ThermalSample?
 
     init(
         timestamp: Date, availableMemoryPercent: Double, cpuPercent: Double, energyWatts: Double,
-        systemCPUPercent: Double?, systemPowerWatts: Double? = nil, componentPower: ComponentPower? = nil
+        systemCPUPercent: Double?, systemPowerWatts: Double? = nil, componentPower: ComponentPower? = nil,
+        thermal: ThermalSample? = nil
     ) {
+        self.thermal = thermal
         self.componentPower = componentPower
         self.systemPowerWatts = systemPowerWatts
         self.timestamp = timestamp
@@ -34,6 +38,7 @@ public struct TrendPoint: Equatable, Sendable {
         systemCPUPercent = snapshot.systemCPUPercent
         systemPowerWatts = snapshot.systemPowerWatts
         componentPower = snapshot.componentPower
+        thermal = snapshot.thermal
     }
 }
 

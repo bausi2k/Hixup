@@ -22,6 +22,15 @@ public enum FigureLevel: Sendable, Equatable {
         return percent > threshold ? .warning : .normal
     }
 
+    /// Nach der thermischen Stufe von macOS: ab "erhoeht" drosselt das System, "kritisch" ist rot.
+    public static func thermal(_ level: ThermalLevel) -> FigureLevel {
+        switch level {
+        case .nominal: .normal
+        case .fair, .serious: .warning
+        case .critical: .critical
+        }
+    }
+
     /// Nach dem schwersten Alarm im Zeitraum.
     public static func alerts(_ alerts: [Alert]) -> FigureLevel {
         if alerts.contains(where: { $0.severity == .critical }) { return .critical }
@@ -34,6 +43,11 @@ public enum FigureFill {
     /// Prozentwerte fuellen nach ihrem Anteil.
     public static func percent(_ value: Double?) -> Double? {
         value.map { min(max($0 / 100, 0), 1) }
+    }
+
+    /// Temperatur relativ zu 100 °C, knapp unter der Grenze, ab der Apple Silicon drosselt.
+    public static func temperature(_ celsius: Double?) -> Double? {
+        celsius.map { min(max($0 / 100, 0), 1) }
     }
 
     /// Leistung relativ zum Netzteil; am Akku relativ zum Maximum im gewaehlten Zeitraum.

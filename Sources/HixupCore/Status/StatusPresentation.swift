@@ -118,6 +118,10 @@ public enum StatusPresentation {
         L10n.tr("%@ %%", number(percent, fraction: 0))
     }
 
+    public static func temperatureText(_ celsius: Double) -> String {
+        "\(number(celsius, fraction: 0)) °C"
+    }
+
     public static func energyText(_ watts: Double) -> String {
         L10n.tr("%@ W", number(watts, fraction: 1))
     }

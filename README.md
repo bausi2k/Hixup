@@ -150,6 +150,12 @@ Das Einstellungsfenster hat Reiter in der Symbolleiste (Alarme, Messung, Marker,
 
 Unter *Immer erfassen* pflegst Du Prozesse, die Hixup bei jeder Messung aufnimmt, auch ohne Last. **+** zeigt die laufenden Prozesse mit genau den Namen, die Hixup misst (`SystemProcessLister`), damit es keine Tippfehler gibt; Namen nicht laufender Prozesse gibst Du unten im Popover ein. `WatchedProcessList` verhindert leere Einträge und Duplikate.
 
+## Temperatur
+
+`ThermalCollector` misst bei jedem Snapshot die Temperatur. `SMCTemperatureSensor` zählt beim ersten Aufruf die SMC-Schlüssel `Tp…`/`Te…` (Leistungs- und Effizienzkerne) und `Tg…` (GPU) auf, über `SMCConnection`, die sich die Verbindung mit `SMCPowerSensor` teilt. Danach liest er nur noch diese Schlüssel. `TemperatureSummary` nimmt je Gruppe den heißesten Wert zwischen 20 und 125 °C, denn ungenutzte Schlüssel liefern -4, 0 oder 40 °C. Dazu kommt `ProcessInfo.thermalState` als `ThermalLevel`. Gespeichert wird das im Snapshot (`thermal`) und in den Spalten `t_cpu`, `t_gpu` und `t_level`.
+
+Im Dashboard zeigt die Kachel „Temperatur CPU“ den heißesten Kern. Die Ampel folgt der thermischen Stufe: ab „erhöht“ orange, „kritisch“ rot. Die Füllung reicht bis 100 °C. Das Diagramm zeigt den heißesten CPU-Kern, die GPU gestrichelt und Abschnitte mit erhöhter Stufe hinterlegt (`ThermalSpans`). Wie die Leistung braucht das den Zugriff auf `AppleSMC` und geht deshalb nicht in der App-Store-Sandbox.
+
 ## Gesamt-CPU
 
 Neben der Last einzelner Prozesse misst der Agent die Gesamtauslastung aller Kerne. Sie enthaelt auch Last, die keinem erfassten Prozess zugeordnet ist (z. B. `kernel_task`, das ueber die Prozessliste nicht sichtbar ist). Die Regel "Gesamt-CPU-Last hoch" warnt, wenn sie laenger ueber der Schwelle liegt.

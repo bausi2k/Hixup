@@ -79,7 +79,26 @@ struct DashboardView: View {
                 energyChart(history)
                 offenders(history.offenders)
             }
+            if history.points.contains(where: { $0.thermal?.cpuCelsius != nil }) {
+                GridRow {
+                    temperatureChart(history).gridCellColumns(2)
+                }
+            }
         }
+    }
+
+    /// Heissester CPU-Kern, die GPU gestrichelt; Abschnitte mit erhoehter thermischer Stufe sind hinterlegt.
+    private func temperatureChart(_ history: History) -> some View {
+        let cpu = history.points.compactMap { point in point.thermal?.cpuCelsius.map { (point.timestamp, $0) } }
+        let gpu = history.points.compactMap { point in point.thermal?.gpuCelsius.map { (point.timestamp, $0) } }
+        return HistoryChart(
+            title: L10n.tr("Temperatur (heißester CPU-Kern)"), unit: "°C", points: cpu,
+            tint: .red, alerts: [], markers: history.markers, focusedTime: model.focusedTime,
+            secondary: gpu.isEmpty ? nil : (L10n.tr("GPU"), gpu),
+            bands: ThermalSpans.elevated(in: history.points).map {
+                ($0.start, $0.end, $0.level >= .serious ? Color.red : Color.orange)
+            }
+        )
     }
 
     /// Mit Telemetrie: Leistung des ganzen Macs, die Energie der Apps gestrichelt daneben; sonst nur die Apps.

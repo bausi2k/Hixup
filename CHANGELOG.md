@@ -2,7 +2,16 @@
 
 [![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bausi2k)
 
-## [Unreleased] – Ruhige Einstellungen, Hund spitzt die Ohren
+## [Unreleased] – Temperatur, ruhige Einstellungen, Hund spitzt die Ohren
+
+### Temperatur
+
+- Neue Kachel „Temperatur CPU“: heißester CPU-Kern in °C, dazu GPU und die thermische Stufe von macOS; orange ab „erhöht“, rot bei „kritisch“
+- Neues Diagramm „Temperatur“ mit CPU und GPU (gestrichelt); Abschnitte mit erhöhter thermischer Stufe sind hinterlegt
+- Der Dienst misst die Temperatur bei jedem Snapshot über den SMC (ohne Root); neue Spalten `t_cpu`, `t_gpu`, `t_level`, ältere Daten bleiben ohne Temperatur
+
+### Sonstiges
+
 
 - Warnung: der wachsame Hund spitzt alle 5 s für 1 s die Ohren (neues Symbol `hixup.dog.alert.ears` mit Ebene „Ohr“), statt als Ganzes zu wackeln; wie im Design vorgesehen
 

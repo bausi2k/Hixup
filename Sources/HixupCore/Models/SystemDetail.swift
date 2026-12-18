@@ -32,13 +32,13 @@ public enum MemoryPressureLevel: String, Codable, Sendable {
     }
 }
 
-public enum ThermalLevel: String, Codable, Sendable {
+public enum ThermalLevel: String, Codable, Sendable, CaseIterable, Comparable {
     case nominal
     case fair
     case serious
     case critical
 
-    init(_ state: ProcessInfo.ThermalState) {
+    public init(_ state: ProcessInfo.ThermalState) {
         switch state {
         case .nominal: self = .nominal
         case .fair: self = .fair
@@ -47,6 +47,21 @@ public enum ThermalLevel: String, Codable, Sendable {
         @unknown default: self = .nominal
         }
     }
+
+    /// Stufe als Zahl 0...3, fuer die Datenbankspalte.
+    public var numeric: Int {
+        Self.allCases.firstIndex(of: self) ?? 0
+    }
+
+    public init?(numeric: Int) {
+        guard Self.allCases.indices.contains(numeric) else { return nil }
+        self = Self.allCases[numeric]
+    }
+
+    /// Ab "erhoeht" drosselt macOS bereits die Leistung.
+    public var isElevated: Bool { self != .nominal }
+
+    public static func < (lhs: ThermalLevel, rhs: ThermalLevel) -> Bool { lhs.numeric < rhs.numeric }
 }
 
 public enum NetworkKind: String, Codable, Sendable {

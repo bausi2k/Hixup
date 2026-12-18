@@ -35,7 +35,7 @@ public final class SQLiteSnapshotStore: SnapshotStore, @unchecked Sendable {
             while sqlite3_step(statement) == SQLITE_ROW { names.insert(String(cString: sqlite3_column_text(statement, 1))) }
             return names
         }
-        for column in ["load", "avail", "cpu_sum", "energy_sum", "sys_cpu", "sys_power", "pw_cpu", "pw_gpu", "pw_ane", "pw_dram"] where !existing.contains(column) {
+        for column in ["load", "avail", "cpu_sum", "energy_sum", "sys_cpu", "sys_power", "pw_cpu", "pw_gpu", "pw_ane", "pw_dram", "t_cpu", "t_gpu", "t_level"] where !existing.contains(column) {
             try database.execute("ALTER TABLE snapshots ADD COLUMN \(column) REAL;")
         }
     }
@@ -56,7 +56,7 @@ public final class SQLiteSnapshotStore: SnapshotStore, @unchecked Sendable {
         }
 
         try database.withStatement(
-            "INSERT INTO snapshots (timestamp, payload, load, avail, cpu_sum, energy_sum, sys_cpu, sys_power, pw_cpu, pw_gpu, pw_ane, pw_dram) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            "INSERT INTO snapshots (timestamp, payload, load, avail, cpu_sum, energy_sum, sys_cpu, sys_power, pw_cpu, pw_gpu, pw_ane, pw_dram, t_cpu, t_gpu, t_level) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
         ) { statement in
             let point = TrendPoint(snapshot: snapshot)
             sqlite3_bind_double(statement, 1, snapshot.timestamp.timeIntervalSince1970)
@@ -70,6 +70,10 @@ public final class SQLiteSnapshotStore: SnapshotStore, @unchecked Sendable {
             let parts = point.componentPower.map { [$0.cpuWatts, $0.gpuWatts, $0.neuralEngineWatts, $0.memoryWatts] }
             for index in 0..<4 {
                 if let parts { sqlite3_bind_double(statement, Int32(9 + index), parts[index]) } else { sqlite3_bind_null(statement, Int32(9 + index)) }
+            }
+            let thermal = point.thermal
+            for (index, value) in [thermal?.cpuCelsius, thermal?.gpuCelsius, thermal.map { Double($0.level.numeric) }].enumerated() {
+                if let value { sqlite3_bind_double(statement, Int32(13 + index), value) } else { sqlite3_bind_null(statement, Int32(13 + index)) }
             }
             try database.step(statement, expecting: SQLITE_DONE)
         }
@@ -141,7 +145,7 @@ public final class SQLiteSnapshotStore: SnapshotStore, @unchecked Sendable {
         let grouped = try count(from: start, to: end) > limit
         let bucketSeconds = max(end.timeIntervalSince(start) / Double(limit), 0.001)
         let sql = """
-            SELECT timestamp, avail, cpu_sum, energy_sum, sys_cpu, CASE WHEN avail IS NULL THEN payload END, MAX(COALESCE(load, 0)), sys_power, pw_cpu, pw_gpu, pw_ane, pw_dram
+            SELECT timestamp, avail, cpu_sum, energy_sum, sys_cpu, CASE WHEN avail IS NULL THEN payload END, MAX(COALESCE(load, 0)), sys_power, pw_cpu, pw_gpu, pw_ane, pw_dram, t_cpu, t_gpu, t_level
             FROM snapshots WHERE timestamp >= ? AND timestamp <= ?
             \(grouped ? "GROUP BY CAST((timestamp - ?) / ? AS INTEGER)" : "GROUP BY id")
             ORDER BY timestamp ASC
@@ -168,7 +172,8 @@ public final class SQLiteSnapshotStore: SnapshotStore, @unchecked Sendable {
                         componentPower: sqlite3_column_type(statement, 8) == SQLITE_NULL ? nil : ComponentPower(
                             cpuWatts: sqlite3_column_double(statement, 8), gpuWatts: sqlite3_column_double(statement, 9),
                             neuralEngineWatts: sqlite3_column_double(statement, 10), memoryWatts: sqlite3_column_double(statement, 11)
-                        )
+                        ),
+                        thermal: Self.thermal(from: statement, startingAt: 12)
                     ))
                 } else if let data = SQLiteDatabase.decodeBlob(from: statement, column: 5) {
                     result.append(TrendPoint(snapshot: try decoder.decode(Snapshot.self, from: data)))
@@ -176,6 +181,16 @@ public final class SQLiteSnapshotStore: SnapshotStore, @unchecked Sendable {
             }
             return result
         }
+    }
+
+    /// Temperatur aus den Spalten `t_cpu`, `t_gpu`, `t_level`; ohne Stufe gab es keine Messung.
+    private static func thermal(from statement: OpaquePointer?, startingAt column: Int32) -> ThermalSample? {
+        guard sqlite3_column_type(statement, column + 2) != SQLITE_NULL,
+              let level = ThermalLevel(numeric: Int(sqlite3_column_int(statement, column + 2))) else { return nil }
+        func celsius(_ offset: Int32) -> Double? {
+            sqlite3_column_type(statement, column + offset) == SQLITE_NULL ? nil : sqlite3_column_double(statement, column + offset)
+        }
+        return ThermalSample(cpuCelsius: celsius(0), gpuCelsius: celsius(1), level: level)
     }
 
     private func count(from start: Date, to end: Date) throws -> Int {
