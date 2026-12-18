@@ -308,3 +308,9 @@
 
 "Quick Power Updates" = "Quick Power Updates";
 "Die Leistung im Dashboard misst jede Sekunde und springt schneller. Standard: alle 3 s, gemittelt über 15 s." = "Mac power on the dashboard updates every second and reacts faster. Default: every 3 s, averaged over 15 s.";
+"Temperatur CPU" = "CPU temperature";
+"GPU %@" = "GPU %@";
+"Stufe %@" = "Level %@";
+"Heißester CPU-Kern und heißester GPU-Sensor laut SMC, dazu die thermische Stufe von macOS. Ab „erhöht“ drosselt macOS die Leistung; die Füllung reicht bis 100 °C." = "Hottest CPU core and hottest GPU sensor from the SMC, plus the thermal level reported by macOS. From “elevated” on, macOS throttles performance; the fill goes up to 100 °C.";
+"Temperatur (heißester CPU-Kern)" = "Temperature (hottest CPU core)";
+"GPU" = "GPU";

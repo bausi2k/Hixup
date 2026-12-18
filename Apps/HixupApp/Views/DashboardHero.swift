@@ -117,6 +117,7 @@ struct DashboardHero: View {
                     FigureLevel.systemCPU(percent: $0, threshold: settings.systemCPUPercent, violations: violations)
                 } ?? .normal
             )
+            temperatureTile(history.points.last { $0.thermal != nil }?.thermal)
             powerTile(latest, rangeMaxWatts: history.points.compactMap(\.systemPowerWatts).max())
             FigureTile(
                 title: L10n.tr("Alarme im Zeitraum"), value: "\(history.alerts.count)", symbol: "bell",
@@ -124,6 +125,19 @@ struct DashboardHero: View {
             )
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Heissester CPU-Kern, darunter GPU und die thermische Stufe von macOS; Ampel nach dieser Stufe.
+    private func temperatureTile(_ thermal: ThermalSample?) -> some View {
+        var details: [String] = []
+        if let gpu = thermal?.gpuCelsius { details.append(L10n.tr("GPU %@", StatusPresentation.temperatureText(gpu))) }
+        if let level = thermal?.level { details.append(L10n.tr("Stufe %@", level.name())) }
+        return FigureTile(
+            title: L10n.tr("Temperatur CPU"), value: thermal?.cpuCelsius.map(StatusPresentation.temperatureText),
+            symbol: "thermometer.medium", fill: FigureFill.temperature(thermal?.cpuCelsius),
+            level: thermal.map { FigureLevel.thermal($0.level) } ?? .normal, details: details
+        )
+        .help(L10n.tr("Heißester CPU-Kern und heißester GPU-Sensor laut SMC, dazu die thermische Stufe von macOS. Ab „erhöht“ drosselt macOS die Leistung; die Füllung reicht bis 100 °C."))
     }
 
     /// Mit Telemetrie die gemessene Leistung des ganzen Macs samt Aufteilung, sonst die geschaetzte Energie der Apps.

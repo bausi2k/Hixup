@@ -31,6 +31,7 @@ public struct SystemSnapshotSampler: SnapshotSampling {
     private let paging: PagingCollector
     private let pressure: @Sendable () -> MemoryPressureLevel
     private let swapUsed: @Sendable () -> UInt64
+    private let thermal: ThermalCollector
 
     public init(
         memory: MemoryCollector = MemoryCollector(),
@@ -40,8 +41,10 @@ public struct SystemSnapshotSampler: SnapshotSampling {
         componentPower: ComponentPowerCollector = ComponentPowerCollector(),
         paging: PagingCollector = PagingCollector(),
         pressure: @escaping @Sendable () -> MemoryPressureLevel = { SystemDetailProvider().memoryPressure() },
-        swapUsed: @escaping @Sendable () -> UInt64 = { SystemDetailProvider().swapUsage().used }
+        swapUsed: @escaping @Sendable () -> UInt64 = { SystemDetailProvider().swapUsage().used },
+        thermal: ThermalCollector = ThermalCollector()
     ) {
+        self.thermal = thermal
         self.paging = paging
         self.swapUsed = swapUsed
         self.pressure = pressure
@@ -66,7 +69,8 @@ public struct SystemSnapshotSampler: SnapshotSampling {
             systemPowerWatts: power.collect(),
             componentPower: componentPower.collect(at: date),
             paging: try paging.collect(at: date),
-            swapUsedBytes: swapUsed()
+            swapUsedBytes: swapUsed(),
+            thermal: thermal.collect()
         )
     }
 }

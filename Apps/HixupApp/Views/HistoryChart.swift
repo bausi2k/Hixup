@@ -17,6 +17,8 @@ struct HistoryChart: View {
     var alertsBelowThreshold = false
     /// Optionale zweite Linie (gestrichelt), z. B. die Energie der Apps neben der Leistung des ganzen Macs.
     var secondary: (label: String, points: [(Date, Double)])?
+    /// Hinterlegte Zeitabschnitte, z. B. erhoehte thermische Stufe; Farbe je Abschnitt.
+    var bands: [(start: Date, end: Date, color: Color)] = []
     @State private var hoveredPoint: (Date, Double)?
 
     private var summary: SeriesSummary? {
@@ -50,6 +52,10 @@ struct HistoryChart: View {
 
     private var chart: some View {
         Chart {
+            ForEach(Array(bands.enumerated()), id: \.offset) { _, band in
+                RectangleMark(xStart: .value("Von", band.start), xEnd: .value("Bis", band.end))
+                    .foregroundStyle(band.color.opacity(0.12))
+            }
             ForEach(points, id: \.0) { point in
                 AreaMark(x: .value("Zeit", point.0), y: .value(title, point.1))
                     .foregroundStyle(tint.opacity(0.18))
